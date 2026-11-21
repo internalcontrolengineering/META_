@@ -7368,6 +7368,31 @@
     }
   }
 
+
+  function estimateYawRatio(landmarks) {
+    if (!landmarks || !landmarks.positions || landmarks.positions.length < 17) return 0.5;
+    const pts = landmarks.positions;
+    const leftEdge = pts[0];
+    const rightEdge = pts[16];
+    const noseTip = pts[30];
+    if (!leftEdge || !rightEdge || !noseTip) return 0.5;
+    const distLeft = Math.hypot(noseTip.x - leftEdge.x, noseTip.y - leftEdge.y);
+    const distRight = Math.hypot(rightEdge.x - noseTip.x, rightEdge.y - noseTip.y);
+    const total = distLeft + distRight || 1;
+    return distLeft / total;
+  }
+
+  async function detectFaceDetection(video) {
+    if (!video || video.readyState < 2) return null;
+    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.28 });
+    const det = await faceapi
+      .detectSingleFace(video, options)
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+    if (!det || !det.descriptor) return null;
+    return { descriptor: Array.from(det.descriptor), yawRatio: estimateYawRatio(det.landmarks) };
+  }
+
   async function detectFaceDescriptor(video) {
     if (!video || video.readyState < 2) return null;
     // inputSize mayor + umbral bajo → detecta a más distancia y con menos acercamiento
@@ -7505,7 +7530,7 @@
       if (title) title.textContent = mode === 'register' ? 'Registrar rostro' : 'Verificación facial';
       if (sub) sub.textContent = mode === 'register'
         ? `Capturando: ${regName}. Buena luz; no hace falta acercarte tanto.`
-        : 'Mira a la cámara (puedes estar a distancia normal). Rostro autorizado requerido.';
+        : 'Gira levemente la cabeza a perfil izquierdo y derecho frente a la cámara.';
       if (status) status.textContent = 'Cargando modelo de reconocimiento…';
       // Contraseña alternativa solo en desbloqueo
       if (mode === 'unlock' && hasFacePassword()) {
@@ -7541,6 +7566,15 @@
         let lastDetectAt = 0;
         let registerFinished = false;
         let unlockFinished = false;
+        let seenLeftProfile = false;
+        let seenRightProfile = false;
+        let pendingDescriptor = null;
+        let pendingProfile = null;
+        const YAW_LEFT_THRESHOLD = 0.43;
+        const YAW_RIGHT_THRESHOLD = 0.57;
+        const HALF_PROFILE_TIMEOUT_MS = 9000;
+        let firstProfileAt = 0;
+        let partialProfilePrompted = false;
 
         const loop = async () => {
           if (!faceScanResolve) return;
@@ -7551,7 +7585,9 @@
           lastDetectAt = now;
 
           try {
-            const desc = await detectFaceDescriptor(video);
+            const detData = await detectFaceDetection(video);
+            const desc = detData ? detData.descriptor : null;
+            const yawRatio = detData && typeof detData.yawRatio === 'number' ? detData.yawRatio : 0.5;
             const cctx = canvas?.getContext?.('2d');
             if (canvas && cctx) {
               if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth || 640;
@@ -7563,9 +7599,7 @@
               faceMatchStreak = 0;
               ov.classList.remove('matched', 'failed');
               if (status) {
-                status.textContent = mode === 'register'
-                  ? 'No se detecta un rostro. Acércate y mira a la cámara.'
-                  : 'No se detecta un rostro. Acércate a la cámara.';
+                status.textContent = 'No se detecta un rostro. Acércate y mira a la cámara.';
               }
               return;
             }
@@ -7581,7 +7615,7 @@
               samples.push(desc);
               if (status) status.textContent = `Capturando muestras… ${Math.min(samples.length, FACE_REGISTER_SAMPLES)}/${FACE_REGISTER_SAMPLES}`;
               if (samples.length >= FACE_REGISTER_SAMPLES) {
-                registerFinished = true; // evita altas múltiples por el bucle async
+                registerFinished = true;
                 if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
 
                 const avg = new Array(128).fill(0);
@@ -7590,7 +7624,6 @@
                 }
                 for (let i = 0; i < 128; i++) avg[i] /= samples.length;
 
-                // Rechazar si este rostro ya está en la lista
                 const existing = findBestFaceMatch(avg);
                 if (existing && existing.matched) {
                   ov.classList.add('failed');
@@ -7644,7 +7677,6 @@
               return;
             }
 
-            // ——— UNLOCK: cualquier perfil de la lista ———
             if (!hasAnyFaceProfile()) {
               ov.classList.add('failed');
               if (status) status.textContent = 'No hay rostros registrados. Añade uno en Ajustes.';
@@ -7653,39 +7685,91 @@
 
             const result = findBestFaceMatch(desc);
             faceLastDist = result ? result.dist : null;
-            console.log('Face match:', result ? `${result.profile.name} dist=${result.dist.toFixed(3)} match=${result.matched}` : 'none');
 
             if (result && result.matched) {
-              faceMatchStreak++;
+              pendingDescriptor = desc;
+              pendingProfile = result.profile;
               faceFailStreak = 0;
+
+              const prevLeft = seenLeftProfile;
+              const prevRight = seenRightProfile;
+              if (yawRatio <= YAW_LEFT_THRESHOLD) seenLeftProfile = true;
+              if (yawRatio >= YAW_RIGHT_THRESHOLD) seenRightProfile = true;
+
+              if ((seenLeftProfile || seenRightProfile) && !(seenLeftProfile && seenRightProfile) && !firstProfileAt) {
+                firstProfileAt = performance.now();
+              }
+              if (seenLeftProfile && seenRightProfile) {
+                firstProfileAt = 0;
+              }
+
+              console.log('Face yaw check:', {
+                name: result.profile.name,
+                dist: Number(result.dist.toFixed(3)),
+                yawRatio: Number(yawRatio.toFixed(3)),
+                seenLeftProfile,
+                seenRightProfile
+              });
+
+              if (!seenLeftProfile || !seenRightProfile) {
+                faceMatchStreak = 0;
+                ov.classList.remove('matched', 'failed');
+                const onlyOneSide = (seenLeftProfile && !seenRightProfile) || (!seenLeftProfile && seenRightProfile);
+                const elapsedSide = firstProfileAt ? (performance.now() - firstProfileAt) : 0;
+
+                if (onlyOneSide && hasFacePassword() && !partialProfilePrompted && elapsedSide >= HALF_PROFILE_TIMEOUT_MS) {
+                  partialProfilePrompted = true;
+                  if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
+                  ov.classList.add('failed');
+                  if (status) status.textContent = '';
+                  showFaceResultCard(
+                    'err',
+                    'Perfil incompleto',
+                    'Se detectó un perfil, pero falta el otro. Introduce la contraseña alternativa.'
+                  );
+                  showFacePasswordUnlockUI('Solo se completó un perfil. Usa la contraseña alternativa.');
+                  activateFacePasswordPanel();
+                  return;
+                }
+
+                let stepMsg = 'Mueve la cabeza a perfil izquierdo y derecho';
+                if (seenLeftProfile && !seenRightProfile) {
+                  stepMsg = `Perfil izquierdo listo (${result.profile.name}). Ahora gira levemente al otro lado.`;
+                } else if (!seenLeftProfile && seenRightProfile) {
+                  stepMsg = `Perfil derecho listo (${result.profile.name}). Ahora gira levemente al otro lado.`;
+                } else {
+                  stepMsg = `Rostro de ${result.profile.name} detectado. Gira levemente a perfil izq. y der.`;
+                }
+                if (status) status.textContent = stepMsg;
+                return;
+              }
+
+              faceMatchStreak++;
               faceLastMatchName = result.profile.name;
               ov.classList.add('matched');
               ov.classList.remove('failed');
               if (status) {
                 status.textContent = faceMatchStreak >= FACE_MATCH_STREAK_NEED
                   ? `✓ Acceso permitido — Bienvenido, ${result.profile.name}`
-                  : `Rostro de ${result.profile.name}… (${faceMatchStreak}/${FACE_MATCH_STREAK_NEED})`;
+                  : `Perfiles verificados (${result.profile.name})… (${faceMatchStreak}/${FACE_MATCH_STREAK_NEED})`;
               }
               if (faceMatchStreak >= FACE_MATCH_STREAK_NEED && !unlockFinished) {
                 unlockFinished = true;
                 if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
                 faceSessionAuthed = true;
-                // A partir de AHORA corre el auto-descanso por inactividad
                 try {
                   lastActivityAt = Date.now();
                   if (typeof registerActivity === 'function') registerActivity();
                   if (typeof startIdleWatcher === 'function') startIdleWatcher();
                 } catch (e) {}
                 if (status) status.textContent = '';
-                showFaceResultCard('ok', 'Acceso permitido', `Bienvenido/a, ${result.profile.name}`);
+                showFaceResultCard('ok', 'Acceso permitido', `Bienvenido/a, ${pendingProfile ? pendingProfile.name : result.profile.name}`);
                 setTimeout(() => closeFaceScanOverlay({
                   ok: true,
                   mode: 'unlock',
                   name: result.profile.name,
                   profileId: result.profile.id
                 }), 900);
-              } else if (status && faceMatchStreak < FACE_MATCH_STREAK_NEED) {
-                status.textContent = `Reconocido: ${result.profile.name}…`;
               }
             } else {
               faceMatchStreak = 0;
