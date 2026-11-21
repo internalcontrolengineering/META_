@@ -7368,16 +7368,301 @@
     }
   }
 
-  async function detectFaceDescriptor(video) {
+  // ============================================================
+  // VALIDACIÓN DE ÓVALO + LIVENESS 3D PASIVO + DETECCIÓN DE CELULAR/TABLET/FOTO FUERA DEL ÓVALO
+  // ============================================================
+  function avgPoints(pts) {
+    let x = 0, y = 0;
+    for (const p of pts) { x += p.x; y += p.y; }
+    return { x: x / pts.length, y: y / pts.length };
+  }
+
+  // Comprueba que el rostro esté centrado y con tamaño adecuado DENTRO del óvalo guía
+  // El óvalo visual en CSS está en top: 46%, left: 50%, width: ~72%, aspect-ratio: 3/4
+  function checkFaceInsideOval(box, videoW, videoH) {
+    if (!box || !videoW || !videoH) return { inside: false, reason: 'Coloca tu rostro dentro del óvalo' };
+
+    const faceCx = (box.x + box.width / 2) / videoW;
+    const faceCy = (box.y + box.height / 2) / videoH;
+    const faceW = box.width / videoW;
+    const faceH = box.height / videoH;
+
+    // Centro del óvalo (en coordenadas normalizadas de video)
+    const ovalCx = 0.50;
+    const ovalCy = 0.46;
+    const ovalRx = 0.36; // semi-eje horizontal permitido
+    const ovalRy = 0.38; // semi-eje vertical permitido
+
+    // Distancia elíptica del centro del rostro al centro del óvalo
+    const normDist = Math.pow((faceCx - ovalCx) / ovalRx, 2) + Math.pow((faceCy - ovalCy) / ovalRy, 2);
+    if (normDist > 0.42) {
+      return { inside: false, reason: 'Centra tu rostro dentro del óvalo' };
+    }
+
+    // Si la cara es muy pequeña dentro del óvalo, suele ser un celular/foto sostenido lejos
+    if (faceW < 0.24 || faceH < 0.28) {
+      return { inside: false, reason: 'Acércate para llenar el óvalo con tu rostro' };
+    }
+    if (faceW > 0.85 || faceH > 0.90) {
+      return { inside: false, reason: 'Aléjate un poco para encuadrar tu rostro en el óvalo' };
+    }
+
+    return { inside: true };
+  }
+
+  // Extrae métricas geométricas 3D relativas (profundidad nasal respecto a contorno facial)
+  function extractFaceMotionMetrics(landmarks, box) {
+    const leftEye = avgPoints(landmarks.getLeftEye());
+    const rightEye = avgPoints(landmarks.getRightEye());
+    const nosePts = landmarks.getNose();
+    const noseTip = nosePts[3] || avgPoints(nosePts);
+    const noseBridge = nosePts[0] || avgPoints(nosePts);
+    const mouth = avgPoints(landmarks.getMouth());
+    const jaw = landmarks.getJawOutline();
+    const chin = jaw[8] || jaw[Math.floor(jaw.length / 2)];
+    const leftCheek = jaw[2] || jaw[0];
+    const rightCheek = jaw[14] || jaw[jaw.length - 1];
+
+    const eyeMidX = (leftEye.x + rightEye.x) / 2;
+    const eyeMidY = (leftEye.y + rightEye.y) / 2;
+    const eyeDist = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y) || 1;
+    const faceHeight = Math.hypot(chin.x - eyeMidX, chin.y - eyeMidY) || eyeDist;
+    const jawWidth = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y) || eyeDist;
+
+    const lEye = landmarks.getLeftEye();
+    const rEye = landmarks.getRightEye();
+    const lOpen = (Math.hypot(lEye[1].x - lEye[5].x, lEye[1].y - lEye[5].y) +
+                   Math.hypot(lEye[2].x - lEye[4].x, lEye[2].y - lEye[4].y)) / (2 * eyeDist);
+    const rOpen = (Math.hypot(rEye[1].x - rEye[5].x, rEye[1].y - rEye[5].y) +
+                   Math.hypot(rEye[2].x - rEye[4].x, rEye[2].y - rEye[4].y)) / (2 * eyeDist);
+
+    return {
+      yaw: -((noseTip.x - eyeMidX) / eyeDist),
+      pitch: ((noseTip.y - eyeMidY) / faceHeight) - 0.42,
+      // Paralaje 3D: desplazamiento relativo de la punta de la nariz respecto al puente nasal y mejillas
+      noseParallaxX: (noseTip.x - noseBridge.x) / jawWidth,
+      mouthRelY: (mouth.y - noseTip.y) / faceHeight,
+      eyeOpen: (lOpen + rOpen) / 2,
+      boxCx: box.x + box.width / 2,
+      boxCy: box.y + box.height / 2
+    };
+  }
+
+  // Verifica que exista micro-movimiento natural 3D (paralaje interno + parpadeo/gesto)
+  // Distingue un rostro real en 3D de un celular/foto moviéndose en la mano (traslación 2D rígida)
+  function evaluatePassiveLiveness(history) {
+    if (!history || history.length < 5) {
+      return { alive: false, reason: 'Analizando presencia 3D…' };
+    }
+
+    let minYaw = Infinity, maxYaw = -Infinity;
+    let minPitch = Infinity, maxPitch = -Infinity;
+    let minEye = Infinity, maxEye = -Infinity;
+    let minParallax = Infinity, maxParallax = -Infinity;
+    let internalDelta = 0;
+    let boxTranslation = 0;
+
+    for (let i = 0; i < history.length; i++) {
+      const m = history[i];
+      if (m.yaw < minYaw) minYaw = m.yaw;
+      if (m.yaw > maxYaw) maxYaw = m.yaw;
+      if (m.pitch < minPitch) minPitch = m.pitch;
+      if (m.pitch > maxPitch) maxPitch = m.pitch;
+      if (m.eyeOpen < minEye) minEye = m.eyeOpen;
+      if (m.eyeOpen > maxEye) maxEye = m.eyeOpen;
+      if (m.noseParallaxX < minParallax) minParallax = m.noseParallaxX;
+      if (m.noseParallaxX > maxParallax) maxParallax = m.noseParallaxX;
+
+      if (i > 0) {
+        const prev = history[i - 1];
+        internalDelta += Math.hypot(m.yaw - prev.yaw, m.pitch - prev.pitch) + Math.abs(m.eyeOpen - prev.eyeOpen);
+        boxTranslation += Math.hypot(m.boxCx - prev.boxCx, m.boxCy - prev.boxCy);
+      }
+    }
+
+    const yawRange = maxYaw - minYaw;
+    const pitchRange = maxPitch - minPitch;
+    const eyeRange = maxEye - minEye;
+    const parallaxRange = maxParallax - minParallax;
+
+    // Si el recuadro se mueve mucho en 2D (mano sosteniendo celular/foto) sin paralaje 3D interno real
+    if (boxTranslation > 18 && parallaxRange < 0.010 && eyeRange < 0.018) {
+      return { alive: false, reason: 'Movimiento plano de dispositivo o fotografía detectado' };
+    }
+
+    // Si no hay micro-variación 3D interna ni ocular, es una imagen plana/foto
+    if (yawRange < 0.011 && pitchRange < 0.011 && eyeRange < 0.016 && parallaxRange < 0.008 && internalDelta < 0.028) {
+      return { alive: false, reason: 'Imagen plana o fotografía sin profundidad 3D' };
+    }
+
+    return { alive: true };
+  }
+
+  // Escanea específicamente la zona FUERA DEL ÓVALO (y bordes de pantalla) en busca de celulares, tablets, marcos de foto o brillos
+  const spoofCanvas = document.createElement('canvas');
+  const spoofCtx = spoofCanvas.getContext('2d', { willReadFrequently: true });
+
+  function detectDeviceOutsideOval(video, detectionBox) {
+    const W = 200, H = 150;
+    if (spoofCanvas.width !== W) spoofCanvas.width = W;
+    if (spoofCanvas.height !== H) spoofCanvas.height = H;
+
+    try {
+      spoofCtx.drawImage(video, 0, 0, W, H);
+      const img = spoofCtx.getImageData(0, 0, W, H).data;
+
+      const lumAt = (x, y) => {
+        const i = (y * W + x) * 4;
+        return 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+      };
+
+      // Geometría del óvalo en el canvas reducido
+      const ovalCx = W * 0.50;
+      const ovalCy = H * 0.46;
+      const ovalRx = W * 0.34;
+      const ovalRy = H * 0.40;
+
+      const isInsideOval = (x, y) => {
+        const dx = (x - ovalCx) / ovalRx;
+        const dy = (y - ovalCy) / ovalRy;
+        return (dx * dx + dy * dy) <= 1.0;
+      };
+
+      // 1. Analizar región FUERA del óvalo (donde aparecen los bordes de un celular, tablet o foto sostenida)
+      let outsidePixels = 0;
+      let screenGlareOutside = 0;
+      let screenBlueOutside = 0;
+      let darkBezelPixels = 0;
+
+      for (let y = 4; y < H - 4; y++) {
+        for (let x = 4; x < W - 4; x++) {
+          if (isInsideOval(x, y)) continue;
+          outsidePixels++;
+          const i = (y * W + x) * 4;
+          const r = img[i], g = img[i + 1], b = img[i + 2];
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          // Brillo intenso de pantalla LCD/OLED fuera del óvalo
+          if (r > 242 && g > 242 && b > 242) screenGlareOutside++;
+          // Emisión azulada de pantalla de celular/tablet
+          if (b > r + 22 && b > 130) screenBlueOutside++;
+          // Bisel negro/oscuro uniforme de teléfono o tablet
+          if (l < 38 && Math.abs(r - g) < 10 && Math.abs(g - b) < 10) darkBezelPixels++;
+        }
+      }
+
+      const glareOutRatio = screenGlareOutside / Math.max(1, outsidePixels);
+      const blueOutRatio = screenBlueOutside / Math.max(1, outsidePixels);
+      const bezelOutRatio = darkBezelPixels / Math.max(1, outsidePixels);
+
+      if (glareOutRatio > 0.085) {
+        return { spoof: true, reason: 'Brillo de pantalla detectado fuera del óvalo' };
+      }
+      if (blueOutRatio > 0.24) {
+        return { spoof: true, reason: 'Luz de pantalla de celular o tablet detectada' };
+      }
+
+      // 2. Detectar bordes rectos (verticales y horizontales) de celular, tablet o fotografía en el área exterior al óvalo
+      let vertEdges = 0;
+      let horizEdges = 0;
+
+      // Barrido vertical en bandas laterales fuera del óvalo (izquierda y derecha)
+      for (let x = 6; x < W - 6; x++) {
+        let run = 0;
+        let maxRun = 0;
+        for (let y = 8; y < H - 8; y++) {
+          if (isInsideOval(x, y)) { run = 0; continue; }
+          const gradX = Math.abs(lumAt(x + 2, y) - lumAt(x - 2, y));
+          if (gradX > 34) {
+            run++;
+            if (run > maxRun) maxRun = run;
+          } else {
+            run = 0;
+          }
+        }
+        // Una línea recta vertical continua de >= 26 px fuera del óvalo indica borde de celular/tablet/foto
+        if (maxRun >= 26) vertEdges++;
+      }
+
+      // Barrido horizontal arriba/abajo fuera del óvalo
+      for (let y = 6; y < H - 6; y++) {
+        let run = 0;
+        let maxRun = 0;
+        for (let x = 8; x < W - 8; x++) {
+          if (isInsideOval(x, y)) { run = 0; continue; }
+          const gradY = Math.abs(lumAt(x, y + 2) - lumAt(x, y - 2));
+          if (gradY > 34) {
+            run++;
+            if (run > maxRun) maxRun = run;
+          } else {
+            run = 0;
+          }
+        }
+        // Una línea recta horizontal continua de >= 32 px fuera del óvalo indica borde superior/inferior de dispositivo o foto
+        if (maxRun >= 32) horizEdges++;
+      }
+
+      // Si detecta contorno rectangular (bordes verticales + horizontales) o múltiples bordes rectos paralelos (bisel + pantalla)
+      if ((vertEdges >= 1 && horizEdges >= 1) || vertEdges >= 3 || horizEdges >= 3) {
+        return { spoof: true, reason: 'Borde de celular, tablet o fotografía detectado fuera del óvalo' };
+      }
+
+      // Bisel oscuro combinado con cualquier borde recto
+      if (bezelOutRatio > 0.35 && (vertEdges >= 1 || horizEdges >= 1)) {
+        return { spoof: true, reason: 'Dispositivo móvil o marco detectado fuera del óvalo' };
+      }
+
+      // 3. Revisar también reflejo especular directo sobre el rostro dentro del óvalo
+      const scaleX = W / (video.videoWidth || 640);
+      const scaleY = H / (video.videoHeight || 480);
+      const bx = Math.max(2, Math.floor(detectionBox.x * scaleX));
+      const by = Math.max(2, Math.floor(detectionBox.y * scaleY));
+      const bw = Math.min(W - bx - 2, Math.floor(detectionBox.width * scaleX));
+      const bh = Math.min(H - by - 2, Math.floor(detectionBox.height * scaleY));
+
+      if (bw > 16 && bh > 16) {
+        let faceGlare = 0, facePx = 0, sumL = 0, sumSqL = 0;
+        for (let y = by; y < by + bh; y++) {
+          for (let x = bx; x < bx + bw; x++) {
+            const i = (y * W + x) * 4;
+            const r = img[i], g = img[i + 1], b = img[i + 2];
+            const l = 0.299 * r + 0.587 * g + 0.114 * b;
+            facePx++;
+            sumL += l;
+            sumSqL += l * l;
+            if (r > 246 && g > 246 && b > 246) faceGlare++;
+          }
+        }
+        const meanL = sumL / Math.max(1, facePx);
+        const stdL = Math.sqrt(Math.max(0, (sumSqL / Math.max(1, facePx)) - meanL * meanL));
+        if ((faceGlare / Math.max(1, facePx)) > 0.09) {
+          return { spoof: true, reason: 'Reflejo de pantalla detectado sobre el rostro' };
+        }
+        if (stdL < 15 && meanL > 55) {
+          return { spoof: true, reason: 'Imagen plana de pantalla o foto detectada' };
+        }
+      }
+
+      return { spoof: false };
+    } catch (e) {
+      return { spoof: false };
+    }
+  }
+
+  async function detectFaceData(video) {
     if (!video || video.readyState < 2) return null;
-    // inputSize mayor + umbral bajo → detecta a más distancia y con menos acercamiento
     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.28 });
     const det = await faceapi
       .detectSingleFace(video, options)
       .withFaceLandmarks()
       .withFaceDescriptor();
-    if (!det || !det.descriptor) return null;
-    return Array.from(det.descriptor);
+    if (!det || !det.descriptor || !det.landmarks) return null;
+    return {
+      descriptor: Array.from(det.descriptor),
+      landmarks: det.landmarks,
+      box: det.detection.box,
+      motion: extractFaceMotionMetrics(det.landmarks, det.detection.box)
+    };
   }
 
   function stopFaceScanStream() {
@@ -7505,7 +7790,7 @@
       if (title) title.textContent = mode === 'register' ? 'Registrar rostro' : 'Verificación facial';
       if (sub) sub.textContent = mode === 'register'
         ? `Capturando: ${regName}. Buena luz; no hace falta acercarte tanto.`
-        : 'Mira a la cámara (puedes estar a distancia normal). Rostro autorizado requerido.';
+        : 'Centra tu rostro dentro del óvalo. No uses celulares, tablets ni fotos.';
       if (status) status.textContent = 'Cargando modelo de reconocimiento…';
       // Contraseña alternativa solo en desbloqueo
       if (mode === 'unlock' && hasFacePassword()) {
@@ -7538,9 +7823,12 @@
         }
 
         const samples = [];
+        const motionHistory = [];
         let lastDetectAt = 0;
         let registerFinished = false;
         let unlockFinished = false;
+        let spoofStrikeCount = 0;
+        let staticStrikeCount = 0;
 
         const loop = async () => {
           if (!faceScanResolve) return;
@@ -7551,7 +7839,7 @@
           lastDetectAt = now;
 
           try {
-            const desc = await detectFaceDescriptor(video);
+            const faceData = await detectFaceData(video);
             const cctx = canvas?.getContext?.('2d');
             if (canvas && cctx) {
               if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth || 640;
@@ -7559,29 +7847,76 @@
               cctx.clearRect(0, 0, canvas.width, canvas.height);
             }
 
-            if (!desc) {
+            if (!faceData) {
               faceMatchStreak = 0;
+              motionHistory.length = 0;
               ov.classList.remove('matched', 'failed');
               if (status) {
                 status.textContent = mode === 'register'
                   ? 'No se detecta un rostro. Acércate y mira a la cámara.'
-                  : 'No se detecta un rostro. Acércate a la cámara.';
+                  : 'Mira a la cámara para verificar…';
               }
               return;
             }
 
+            const { descriptor: desc, box, motion } = faceData;
+
+            // 1. Verificar que el rostro esté DENTRO del óvalo
+            const ovalCheck = checkFaceInsideOval(box, video.videoWidth || 640, video.videoHeight || 480);
+            if (!ovalCheck.inside) {
+              faceMatchStreak = 0;
+              motionHistory.length = 0;
+              ov.classList.remove('matched', 'failed');
+              try { hideFaceResultCard(); } catch (e) {}
+              if (status) status.textContent = ovalCheck.reason;
+              return;
+            }
+
+            // 2. Detectar FUERA DEL ÓVALO si hay un celular, tablet, foto o brillo de pantalla
+            const spoofCheck = detectDeviceOutsideOval(video, box);
+            if (spoofCheck.spoof) {
+              spoofStrikeCount++;
+              faceMatchStreak = 0;
+              motionHistory.length = 0;
+              if (spoofStrikeCount >= 2) {
+                ov.classList.add('failed');
+                ov.classList.remove('matched');
+                if (status) status.textContent = '';
+                showFaceResultCard('err', 'Acceso bloqueado', `${spoofCheck.reason}. No se permiten celulares, tablets ni fotos.`);
+                if (mode === 'unlock' && hasFacePassword()) showFacePasswordUnlockUI('Puedes usar la contraseña alternativa.');
+                // Cerrar automáticamente el escáner tras mostrar el bloqueo para impedir acceso residual
+                if (!unlockFinished && !registerFinished) {
+                  unlockFinished = true;
+                  registerFinished = true;
+                  if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
+                  setTimeout(() => closeFaceScanOverlay({ ok: false, reason: 'spoof', detail: spoofCheck.reason }), 1600);
+                }
+              } else if (status) {
+                status.textContent = 'Verificando encuadre sin dispositivos…';
+              }
+              return;
+            } else {
+              // No perdonar strikes de golpe; mantener penalización durante toda la sesión de escaneo
+              if (spoofStrikeCount >= 2) return;
+            }
+
+            // Registrar historial de micro-movimientos 3D naturales (últimos 8 fotogramas)
+            motionHistory.push(motion);
+            if (motionHistory.length > 8) motionHistory.shift();
+
             if (cctx && canvas) {
               cctx.strokeStyle = 'rgba(0, 212, 255, 0.85)';
               cctx.lineWidth = 3;
-              cctx.strokeRect(canvas.width * 0.2, canvas.height * 0.12, canvas.width * 0.6, canvas.height * 0.76);
+              cctx.strokeRect(box.x, box.y, box.width, box.height);
             }
 
+            // --- MODO REGISTRO ---
             if (mode === 'register') {
               if (registerFinished) return;
               samples.push(desc);
-              if (status) status.textContent = `Capturando muestras… ${Math.min(samples.length, FACE_REGISTER_SAMPLES)}/${FACE_REGISTER_SAMPLES}`;
+              if (status) status.textContent = `Capturando rostro… ${Math.min(samples.length, FACE_REGISTER_SAMPLES)}/${FACE_REGISTER_SAMPLES}`;
               if (samples.length >= FACE_REGISTER_SAMPLES) {
-                registerFinished = true; // evita altas múltiples por el bucle async
+                registerFinished = true;
                 if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
 
                 const avg = new Array(128).fill(0);
@@ -7590,19 +7925,13 @@
                 }
                 for (let i = 0; i < 128; i++) avg[i] /= samples.length;
 
-                // Rechazar si este rostro ya está en la lista
                 const existing = findBestFaceMatch(avg);
                 if (existing && existing.matched) {
                   ov.classList.add('failed');
                   ov.classList.remove('matched');
                   if (status) status.textContent = '';
-                  showFaceResultCard('err', 'Acceso denegado',
-                    `Este rostro ya está registrado como «${existing.profile.name}». No se puede duplicar.`);
-                  setTimeout(() => closeFaceScanOverlay({
-                    ok: false,
-                    reason: 'duplicate',
-                    existingName: existing.profile.name
-                  }), 2000);
+                  showFaceResultCard('err', 'Acceso denegado', `Este rostro ya está registrado como «${existing.profile.name}».`);
+                  setTimeout(() => closeFaceScanOverlay({ ok: false, reason: 'duplicate', existingName: existing.profile.name }), 2000);
                   return;
                 }
 
@@ -7611,11 +7940,8 @@
                 if (!added || !added.ok) {
                   ov.classList.add('failed');
                   if (status) status.textContent = '';
-                  showFaceResultCard('err', 'No se pudo registrar',
-                    added && added.reason === 'duplicate'
-                      ? `Este rostro ya está registrado como «${added.existingName}».`
-                      : 'Inténtalo de nuevo con mejor iluminación.');
-                  setTimeout(() => closeFaceScanOverlay({ ok: false, reason: added?.reason || 'fail' }), 1800);
+                  showFaceResultCard('err', 'No se pudo registrar', 'Inténtalo de nuevo con mejor iluminación.');
+                  setTimeout(() => closeFaceScanOverlay({ ok: false, reason: 'fail' }), 1800);
                   return;
                 }
                 const profile = added.profile;
@@ -7644,7 +7970,7 @@
               return;
             }
 
-            // ——— UNLOCK: cualquier perfil de la lista ———
+            // --- MODO DESBLOQUEO (IDENTIDAD + MOVIMIENTO PASIVO NATURAL) ---
             if (!hasAnyFaceProfile()) {
               ov.classList.add('failed');
               if (status) status.textContent = 'No hay rostros registrados. Añade uno en Ajustes.';
@@ -7653,41 +7979,8 @@
 
             const result = findBestFaceMatch(desc);
             faceLastDist = result ? result.dist : null;
-            console.log('Face match:', result ? `${result.profile.name} dist=${result.dist.toFixed(3)} match=${result.matched}` : 'none');
 
-            if (result && result.matched) {
-              faceMatchStreak++;
-              faceFailStreak = 0;
-              faceLastMatchName = result.profile.name;
-              ov.classList.add('matched');
-              ov.classList.remove('failed');
-              if (status) {
-                status.textContent = faceMatchStreak >= FACE_MATCH_STREAK_NEED
-                  ? `✓ Acceso permitido — Bienvenido, ${result.profile.name}`
-                  : `Rostro de ${result.profile.name}… (${faceMatchStreak}/${FACE_MATCH_STREAK_NEED})`;
-              }
-              if (faceMatchStreak >= FACE_MATCH_STREAK_NEED && !unlockFinished) {
-                unlockFinished = true;
-                if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
-                faceSessionAuthed = true;
-                // A partir de AHORA corre el auto-descanso por inactividad
-                try {
-                  lastActivityAt = Date.now();
-                  if (typeof registerActivity === 'function') registerActivity();
-                  if (typeof startIdleWatcher === 'function') startIdleWatcher();
-                } catch (e) {}
-                if (status) status.textContent = '';
-                showFaceResultCard('ok', 'Acceso permitido', `Bienvenido/a, ${result.profile.name}`);
-                setTimeout(() => closeFaceScanOverlay({
-                  ok: true,
-                  mode: 'unlock',
-                  name: result.profile.name,
-                  profileId: result.profile.id
-                }), 900);
-              } else if (status && faceMatchStreak < FACE_MATCH_STREAK_NEED) {
-                status.textContent = `Reconocido: ${result.profile.name}…`;
-              }
-            } else {
+            if (!result || !result.matched) {
               faceMatchStreak = 0;
               faceFailStreak++;
               ov.classList.remove('matched');
@@ -7699,8 +7992,56 @@
               } else {
                 ov.classList.remove('failed');
                 try { hideFaceResultCard(); } catch (e) {}
-                if (status) status.textContent = 'Verificando… el rostro no está en la lista autorizada';
+                if (status) status.textContent = 'Verificando identidad…';
               }
+              return;
+            }
+
+            // Comprobar movimiento vivo sin pedir giros incómodos
+            const liveness = evaluatePassiveLiveness(motionHistory);
+            if (!liveness.alive) {
+              faceMatchStreak = 0;
+              if (motionHistory.length >= 6) {
+                staticStrikeCount++;
+                if (staticStrikeCount >= 4) {
+                  ov.classList.add('failed');
+                  ov.classList.remove('matched');
+                  if (status) status.textContent = '';
+                  showFaceResultCard('err', 'Fotografía o imagen fija bloqueada', 'No se detecta movimiento natural. Usa tu rostro en vivo.');
+                  if (hasFacePassword()) showFacePasswordUnlockUI('Puedes usar la contraseña alternativa.');
+                  return;
+                }
+              }
+              if (status) status.textContent = 'Verificando presencia en vivo…';
+              return;
+            }
+
+            staticStrikeCount = 0;
+            faceFailStreak = 0;
+            faceMatchStreak++;
+            ov.classList.add('matched');
+            ov.classList.remove('failed');
+            try { hideFaceResultCard(); } catch (e) {}
+
+            if (faceMatchStreak >= FACE_MATCH_STREAK_NEED && !unlockFinished) {
+              unlockFinished = true;
+              if (faceRaf) { cancelAnimationFrame(faceRaf); faceRaf = null; }
+              faceSessionAuthed = true;
+              try {
+                lastActivityAt = Date.now();
+                if (typeof registerActivity === 'function') registerActivity();
+                if (typeof startIdleWatcher === 'function') startIdleWatcher();
+              } catch (e) {}
+              if (status) status.textContent = '';
+              showFaceResultCard('ok', 'Acceso permitido', `Bienvenido/a, ${result.profile.name}`);
+              setTimeout(() => closeFaceScanOverlay({
+                ok: true,
+                mode: 'unlock',
+                name: result.profile.name,
+                profileId: result.profile.id
+              }), 900);
+            } else if (status) {
+              status.textContent = `Reconocido: ${result.profile.name}…`;
             }
           } catch (err) {
             console.warn('Face detect loop', err);
