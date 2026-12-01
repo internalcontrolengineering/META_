@@ -34,6 +34,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Temas predefinidos de referencia y tema personalizado dinámico */
+  body.theme-custom {
+    --orb-color-1: #e8cf85;
+    --orb-color-2: #c6a85b;
+    --orb-color-3: #4a3a1a;
+    --orb-glow: 198, 168, 91;
+    --accent: #c6a85b;
+    --gold: #c6a85b;
+  }
   body.theme-blue   { --orb-color-1: #00d4ff; --orb-color-2: #0066ff; --orb-color-3: #001a66; --orb-glow: 0, 212, 255; --accent: #00d4ff; --gold: #00d4ff; }
   body.theme-pink   { --orb-color-1: #ff44d4; --orb-color-2: #cc0066; --orb-color-3: #4a0033; --orb-glow: 255, 68, 212; --accent: #ff44d4; --gold: #ff44d4; }
   body.theme-green  { --orb-color-1: #44ff88; --orb-color-2: #00cc55; --orb-color-3: #003318; --orb-glow: 68, 255, 136; --accent: #44ff88; --gold: #44ff88; }
@@ -58,7 +67,6 @@
   body.theme-bronze   { --orb-color-1: #b39a78; --orb-color-2: #8B7355; --orb-color-3: #3d3224; --orb-glow: 139, 115, 85; --accent: #8B7355; --gold: #8B7355; }
   body.theme-terra    { --orb-color-1: #c49a6e; --orb-color-2: #A67C52; --orb-color-3: #4a351f; --orb-glow: 166, 124, 82; --accent: #A67C52; --gold: #A67C52; }
   body.theme-burgundy { --orb-color-1: #9a4d5e; --orb-color-2: #6B2D3C; --orb-color-3: #2e1218; --orb-glow: 107, 45, 60; --accent: #6B2D3C; --gold: #6B2D3C; }
-
 
   #bg {
     position: fixed; inset: 0; z-index: 0; overflow: hidden;
@@ -380,7 +388,7 @@
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: 
+    transition:
       max-height 0.55s cubic-bezier(0.16, 1, 0.3, 1),
       opacity 0.4s ease,
       padding 0.4s ease;
@@ -396,8 +404,8 @@
   }
   .module-block.active .module-apps::-webkit-scrollbar { width: 3px; }
   .module-block.active .module-apps::-webkit-scrollbar-track { background: transparent; }
-  .module-block.active .module-apps::-webkit-scrollbar-thumb { 
-    background: rgba(var(--orb-glow), 0.4); 
+  .module-block.active .module-apps::-webkit-scrollbar-thumb {
+    background: rgba(var(--orb-glow), 0.4);
     border-radius: 3px;
   }
 
@@ -512,7 +520,6 @@
   .orb-container.off #orbViz,
   .orb-container.rest-dim #orbViz { opacity: 0.15; }
 
-  /* Anillos de expansión estilo Anti-Mosquito */
   .orb-pulse-ring {
     position: absolute;
     inset: 12%;
@@ -533,7 +540,6 @@
     100% { transform: scale(1.45); opacity: 0; }
   }
 
-  /* Canvas: onda irregular + anillo de guiones (como Anti-Mosquito) */
   #orbViz {
     position: absolute;
     inset: 0;
@@ -553,7 +559,6 @@
   }
 
   .orb-layer { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(20px); }
-  /* Centro: orbe resplandeciente (no icono power) */
   .orb-core {
     width: 150px; height: 150px;
     border-radius: 50%;
@@ -660,7 +665,7 @@
     .orb-ring-3 { width: 215px; height: 215px; }
     .hud-column { width: 240px; }
   }
-  /* ========== MOBILE: anillo segmentado alrededor del orbe ========== */
+
   .hud-container { display: none !important; }
   .connector-svg { display: none !important; }
 
@@ -685,13 +690,11 @@
     pointer-events: auto;
     transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
   }
-  /* Mientras el menú está oculto, ningún segmento ni hijo debe capturar clics/hover */
   .ring-menu:not(.visible),
   .ring-menu:not(.visible) * {
     pointer-events: none !important;
   }
 
-  /* ⭐ Móvil: proporciones equilibradas — header legible, footer completo, orbe + anillo centrados */
   @media (max-width: 800px) {
     html, body { height: 100%; height: 100dvh; overflow: hidden; }
 
@@ -759,7 +762,6 @@
     .orb-ring-3 { width: 80px; height: 80px; }
     .status-text { bottom: -28px; font-size: 11px; }
 
-    /* Blur when apps panel is open on mobile */
     .orb-container.mobile-apps-open {
       filter: blur(10px) brightness(0.45);
       opacity: 0.55;
@@ -863,7 +865,6 @@
     opacity: 1;
   }
 
-  /* --- Side apps panel --- */
   .side-apps-panel {
     display: none;
     position: absolute;
@@ -992,7 +993,6 @@
     word-break: break-word;
   }
 
-  /* Connector line from segment to side panel */
   .side-connector-svg {
     position: absolute;
     inset: 0;
@@ -1017,9 +1017,6 @@
     filter: drop-shadow(0 0 6px rgba(var(--orb-glow), 1));
   }
 
-  /* ============================================================
-     MOBILE: panel de apps centrado (overlay), 3 columnas, sin desborde
-     ============================================================ */
   @media (max-width: 800px) {
     .side-apps-panel {
       top: 50% !important;
@@ -1098,7 +1095,6 @@
       font-size: 0.7rem;
     }
 
-    /* Hide connector line on mobile — panel is centered overlay */
     .side-connector-svg { display: none !important; }
   }
 
@@ -1126,7 +1122,6 @@
     }
   }
 
-  /* --- Rest mode dashboard --- */
   .rest-dashboard {
     display: none;
     position: relative;
@@ -1270,7 +1265,6 @@
       padding: 12px 20px;
     }
   }
-  /* --- Rest mode slideshow image --- */
   .rest-image-panel {
     position: absolute;
     left: 50%;
@@ -1521,7 +1515,6 @@
     display: flex !important;
   }
 
-
   .reminder-alert-box {
     width: min(400px, 90vw);
     padding: 28px 24px;
@@ -1601,7 +1594,6 @@
     margin-bottom: 14px;
     letter-spacing: 0.5px;
   }
-
 
   .reminder-form {
     display: flex;
@@ -1814,10 +1806,10 @@
   }
 
   .settings-button {
-    position: fixed; 
-    bottom: 18px; 
+    position: fixed;
+    bottom: 18px;
     right: 18px;
-    width: 38px; 
+    width: 38px;
     height: 38px;
     border-radius: 50%;
     background: rgba(10,12,14,0.55);
@@ -1838,7 +1830,7 @@
     opacity: 1;
     box-shadow: 0 4px 20px rgba(var(--orb-glow), 0.4);
   }
-  .settings-button.open { 
+  .settings-button.open {
     transform: rotate(135deg);
     opacity: 1;
     border-color: rgba(var(--orb-glow), 0.7);
@@ -1955,6 +1947,158 @@
   }
   .settings-select option { background: #0a1428; color: #fff; padding: 8px; }
 
+  /* ========== SELECTOR DE COLOR PERSONALIZADO ESTILO WORD ========== */
+  .word-color-picker {
+    background: rgba(var(--orb-glow), 0.05);
+    border: 1px solid rgba(var(--orb-glow), 0.28);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .word-picker-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .word-native-trigger {
+    position: relative;
+    width: 48px;
+    height: 40px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(var(--orb-glow), 0.35);
+  }
+  .word-native-trigger input[type="color"] {
+    position: absolute;
+    inset: -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .word-picker-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .word-picker-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.4px;
+  }
+  .word-picker-sub {
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.55);
+    font-family: 'Courier New', monospace;
+  }
+  .word-hex-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .word-hex-input {
+    flex: 1;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(var(--orb-glow), 0.35);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    outline: none;
+  }
+  .word-hex-input:focus {
+    border-color: rgb(var(--orb-glow));
+    box-shadow: 0 0 12px rgba(var(--orb-glow), 0.3);
+  }
+  .word-apply-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--orb-glow), 0.55);
+    background: linear-gradient(135deg, rgba(var(--orb-glow), 0.38), rgba(var(--orb-glow), 0.14));
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .word-apply-btn:hover {
+    background: linear-gradient(135deg, rgba(var(--orb-glow), 0.58), rgba(var(--orb-glow), 0.24));
+    box-shadow: 0 0 16px rgba(var(--orb-glow), 0.4);
+  }
+  .word-palette-group-label {
+    font-size: 8.5px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .word-standard-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+  }
+  .word-recent-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    min-height: 22px;
+  }
+  .word-chip {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .word-chip:hover {
+    transform: scale(1.14);
+    border-color: #fff;
+    z-index: 2;
+  }
+  .word-chip.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.7), 0 0 12px currentColor;
+    transform: scale(1.08);
+  }
+  .word-chip.active::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+  .word-recent-empty {
+    grid-column: 1 / -1;
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.38);
+    font-style: italic;
+    padding: 2px 0;
+  }
+
   .gps-row { display: flex; gap: 8px; align-items: stretch; }
   .gps-row .settings-input { flex: 1; }
   .gps-button {
@@ -2067,54 +2211,6 @@
   }
   .toggle-switch input:checked + .toggle-slider:before { transform: translateX(16px); }
 
-  .color-grid {
-    display: grid; grid-template-columns: repeat(7, 1fr);
-    gap: 6px; margin-bottom: 6px;
-  }
-  .color-swatch {
-    aspect-ratio: 1; border-radius: 9px;
-    cursor: pointer; border: 2px solid transparent;
-    transition: all 0.3s ease;
-    position: relative; overflow: hidden;
-  }
-  .color-swatch:hover { transform: scale(1.1); box-shadow: 0 0 20px currentColor; }
-  .color-swatch.active {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 25px currentColor;
-    transform: scale(1.05);
-  }
-  .color-swatch.active::after {
-    content: '✓'; position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 14px; font-weight: bold;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  }
-  .color-grid { grid-template-columns: repeat(8, 1fr); }
-  .swatch-blue { background: linear-gradient(135deg, #00d4ff, #0066ff); color: #00d4ff; }
-  .swatch-pink { background: linear-gradient(135deg, #ff44d4, #cc0066); color: #ff44d4; }
-  .swatch-green { background: linear-gradient(135deg, #44ff88, #00cc55); color: #44ff88; }
-  .swatch-purple { background: linear-gradient(135deg, #a044ff, #6600cc); color: #a044ff; }
-  .swatch-red { background: linear-gradient(135deg, #ff5544, #cc2200); color: #ff5544; }
-  .swatch-gold { background: linear-gradient(135deg, #e8cf85, #c6a85b); color: #c6a85b; }
-  .swatch-teal { background: linear-gradient(135deg, #5ecfbf, #2A9689); color: #2A9689; }
-  .swatch-silver { background: linear-gradient(135deg, #d4d0cc, #B2ADA9); color: #B2ADA9; }
-  .swatch-steel { background: linear-gradient(135deg, #8fa6e0, #6481C9); color: #6481C9; }
-  .swatch-crimson { background: linear-gradient(135deg, #f04a52, #C90815); color: #C90815; }
-  .swatch-orange { background: linear-gradient(135deg, #f5a54a, #EB8014); color: #EB8014; }
-  .swatch-forest { background: linear-gradient(135deg, #3dcc72, #0A9946); color: #0A9946; }
-  .swatch-violet { background: linear-gradient(135deg, #9a4ad4, #5E059E); color: #5E059E; }
-  .swatch-graphite { background: linear-gradient(135deg, #6a7f92, #3D4F5F); color: #3D4F5F; }
-  .swatch-slate { background: linear-gradient(135deg, #8a9aa3, #5C6B73); color: #5C6B73; }
-  .swatch-champagne { background: linear-gradient(135deg, #c9c0b3, #A89F91); color: #A89F91; }
-  .swatch-ivory { background: linear-gradient(135deg, #ddd6cc, #C5BDB2); color: #C5BDB2; }
-  .swatch-navy { background: linear-gradient(135deg, #3a6a82, #1B3A4B); color: #1B3A4B; }
-  .swatch-corpblue { background: linear-gradient(135deg, #7a9bc4, #4A6FA5); color: #4A6FA5; }
-  .swatch-sage { background: linear-gradient(135deg, #93b398, #6B8F71); color: #6B8F71; }
-  .swatch-deeptl { background: linear-gradient(135deg, #4fa09a, #2C6E6A); color: #2C6E6A; }
-  .swatch-bronze { background: linear-gradient(135deg, #b39a78, #8B7355); color: #8B7355; }
-  .swatch-terra { background: linear-gradient(135deg, #c49a6e, #A67C52); color: #A67C52; }
-  .swatch-burgundy { background: linear-gradient(135deg, #9a4d5e, #6B2D3C); color: #6B2D3C; }
-
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .info-card {
     padding: 9px; background: rgba(var(--orb-glow), 0.05);
@@ -2211,13 +2307,12 @@
     text-overflow: ellipsis;
   }
   .hidden-app-card:hover .hidden-app-title { color: #fff; text-shadow: 0 0 8px rgba(var(--orb-glow), 0.6); }
-  /* Interruptor de micrófono: visible en todos los dispositivos */
   .mobile-only-setting { display: block !important; }
 
   @media (max-width: 480px) { .hidden-apps-grid { grid-template-columns: 1fr; } }
 
   @media (max-width: 700px) {
-    .settings-panel { 
+    .settings-panel {
       bottom: max(56px, env(safe-area-inset-bottom, 8px) + 48px);
       right: 8px; left: 8px;
       width: auto; max-width: none;
@@ -2245,7 +2340,7 @@
     .settings-button svg { width: 14px; height: 14px; }
     .fullscreen-button { bottom: 12px; left: 12px; width: 36px; height: 36px; }
     .fullscreen-button i { font-size: 13px; }
-    .color-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .word-standard-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .settings-section { margin-bottom: 14px; }
   }
 
@@ -2641,7 +2736,6 @@
   #introOverlay.off {
     display: none !important;
   }
-  /* Fix: el overlay del intro NUNCA debe verse antes de que boot() decida */
   #introOverlay.pre-hidden {
     display: none !important;
   }
@@ -2679,7 +2773,6 @@
     to   { opacity: 1; transform: none; }
   }
 
-  /* Uploader de imagen del intro */
   .intro-image-row {
     display: flex;
     align-items: center;
@@ -2748,11 +2841,9 @@
     background: rgba(255,60,60,0.4);
   }
 </style>
-
 </head>
 
-
-<body class="theme-gold">
+<body class="theme-custom">
 
   <!-- ===== INTRO CONFIGURABLE ===== -->
   <div id="introOverlay" class="pre-hidden">
@@ -2789,27 +2880,27 @@
 
       <!-- Rest mode dashboard -->
       <div class="rest-stack" id="restStack">
-      <div class="rest-message" id="restMessage"></div>
-      <div class="rest-image-panel" id="restImagePanel" aria-hidden="true">
-        <img id="restImageEl" alt="Imagen de descanso" />
-      </div>
-      <div class="rest-dashboard" id="restDashboard">
-        <div class="rest-clock" id="restClock">--:--</div>
-        <div class="rest-date" id="restDate">—</div>
-        <div class="rest-weather" id="restWeather">
-          <div class="rest-weather-icon"><i class="fas fa-cloud-sun"></i></div>
-          <div class="rest-weather-info">
-            <div class="rest-weather-temp" id="restTemp">--°</div>
-            <div class="rest-weather-desc" id="restWeatherDesc">Cargando clima…</div>
+        <div class="rest-message" id="restMessage"></div>
+        <div class="rest-image-panel" id="restImagePanel" aria-hidden="true">
+          <img id="restImageEl" alt="Imagen de descanso" />
+        </div>
+        <div class="rest-dashboard" id="restDashboard">
+          <div class="rest-clock" id="restClock">--:--</div>
+          <div class="rest-date" id="restDate">—</div>
+          <div class="rest-weather" id="restWeather">
+            <div class="rest-weather-icon"><i class="fas fa-cloud-sun"></i></div>
+            <div class="rest-weather-info">
+              <div class="rest-weather-temp" id="restTemp">--°</div>
+              <div class="rest-weather-desc" id="restWeatherDesc">Cargando clima…</div>
+            </div>
+          </div>
+          <div class="rest-location" id="restLocation">—</div>
+          <div class="rest-reminders" id="restReminders">
+            <div class="rest-reminders-title">Recordatorios pendientes</div>
+            <div id="restRemindersList"><div class="rest-empty">Sin recordatorios</div></div>
           </div>
         </div>
-        <div class="rest-location" id="restLocation">—</div>
-        <div class="rest-reminders" id="restReminders">
-          <div class="rest-reminders-title">Recordatorios pendientes</div>
-          <div id="restRemindersList"><div class="rest-empty">Sin recordatorios</div></div>
-        </div>
       </div>
-      </div><!-- /rest-stack -->
 
       <!-- Cursor-following segment tooltip -->
       <div class="seg-tooltip" id="segTooltip"></div>
@@ -2932,7 +3023,7 @@
     </div>
   </div>
 
-<div class="action-toast" id="actionToast">
+  <div class="action-toast" id="actionToast">
     <div class="action-toast-icon" id="actionToastIcon">✨</div>
     <div class="action-toast-text" id="actionToastText"></div>
   </div>
@@ -2951,12 +3042,9 @@
   <div id="airPointerOrb" aria-hidden="true"></div>
   <div class="air-hud-status" id="airHudStatus" aria-live="polite"></div>
 
-
-
   <button class="fullscreen-button" id="fsBtn" title="Pantalla completa" aria-label="Pantalla completa">
     <i class="fas fa-expand"></i>
   </button>
-
 
   <button class="settings-button" id="settingsButton" title="Configuración">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2978,7 +3066,7 @@
       <button class="settings-tab" data-tab="oculto">🔒 Oculto</button>
     </div>
     <div class="settings-body">
-      
+
       <div class="settings-tab-content active" data-content="voz">
         <div class="settings-section">
           <div class="settings-label">Voz del asistente</div>
@@ -3015,32 +3103,30 @@
       <div class="settings-tab-content" data-content="apariencia">
         <div class="settings-section">
           <div class="settings-label">Color del orbe</div>
-          <div class="color-grid">
-            <div class="color-swatch swatch-gold active" data-theme="theme-gold" title="Dorado"></div>
-            <div class="color-swatch swatch-teal" data-theme="theme-teal" title="#2A9689"></div>
-            <div class="color-swatch swatch-silver" data-theme="theme-silver" title="#B2ADA9"></div>
-            <div class="color-swatch swatch-steel" data-theme="theme-steel" title="#6481C9"></div>
-            <div class="color-swatch swatch-crimson" data-theme="theme-crimson" title="#C90815"></div>
-            <div class="color-swatch swatch-orange" data-theme="theme-orange" title="#EB8014"></div>
-            <div class="color-swatch swatch-forest" data-theme="theme-forest" title="#0A9946"></div>
-            <div class="color-swatch swatch-violet" data-theme="theme-violet" title="#5E059E"></div>
-            <div class="color-swatch swatch-graphite" data-theme="theme-graphite" title="#3D4F5F"></div>
-            <div class="color-swatch swatch-slate" data-theme="theme-slate" title="#5C6B73"></div>
-            <div class="color-swatch swatch-champagne" data-theme="theme-champagne" title="#A89F91"></div>
-            <div class="color-swatch swatch-ivory" data-theme="theme-ivory" title="#C5BDB2"></div>
-            <div class="color-swatch swatch-navy" data-theme="theme-navy" title="#1B3A4B"></div>
-            <div class="color-swatch swatch-corpblue" data-theme="theme-corpblue" title="#4A6FA5"></div>
-            <div class="color-swatch swatch-sage" data-theme="theme-sage" title="#6B8F71"></div>
-            <div class="color-swatch swatch-deeptl" data-theme="theme-deeptl" title="#2C6E6A"></div>
-            <div class="color-swatch swatch-bronze" data-theme="theme-bronze" title="#8B7355"></div>
-            <div class="color-swatch swatch-terra" data-theme="theme-terra" title="#A67C52"></div>
-            <div class="color-swatch swatch-burgundy" data-theme="theme-burgundy" title="#6B2D3C"></div>
-            <div class="color-swatch swatch-blue" data-theme="theme-blue" title="Azul"></div>
-            <div class="color-swatch swatch-pink" data-theme="theme-pink" title="Rosa"></div>
-            <div class="color-swatch swatch-green" data-theme="theme-green" title="Verde"></div>
-            <div class="color-swatch swatch-purple" data-theme="theme-purple" title="Morado"></div>
-            <div class="color-swatch swatch-red" data-theme="theme-red" title="Rojo"></div>
+          <div class="word-color-picker" id="wordColorPicker">
+            <div class="word-picker-top">
+              <label class="word-native-trigger" id="wordNativeTrigger" title="Elegir color personalizado en la paleta del sistema">
+                <input type="color" id="customOrbColorInput" value="#c6a85b" aria-label="Selector de color personalizado">
+              </label>
+              <div class="word-picker-meta">
+                <div class="word-picker-title" id="customColorLabel">Color personalizado</div>
+                <div class="word-picker-sub" id="customColorHexDisplay">#C6A85B · RGB(198, 168, 91)</div>
+              </div>
+            </div>
+            <div class="word-hex-row">
+              <input type="text" class="word-hex-input" id="customOrbHexInput" value="#C6A85B" maxlength="7" placeholder="#RRGGBB" aria-label="Código hexadecimal del color">
+              <button type="button" class="word-apply-btn" id="applyCustomOrbColorBtn">Aplicar</button>
+            </div>
+            <div>
+              <div class="word-palette-group-label"><span>Colores estándar</span></div>
+              <div class="word-standard-grid" id="wordStandardPalette"></div>
+            </div>
+            <div>
+              <div class="word-palette-group-label"><span>Colores recientes</span></div>
+              <div class="word-recent-grid" id="wordRecentPalette"></div>
+            </div>
           </div>
+          <div class="settings-hint">Al aplicar cualquier color se recalculan núcleo, brillo, partículas, anillos, bordes, menú, texto, visualizador y gestos igual que con los temas fijos.</div>
         </div>
         <div class="settings-section">
           <div class="settings-label">Efectos visuales</div>
@@ -3064,7 +3150,6 @@
         <div class="settings-section">
           <div class="settings-label">Intro de la aplicación</div>
 
-          <!-- Imagen del intro: URL o carga desde dispositivo -->
           <div class="intro-image-row">
             <label class="intro-image-upload-btn" for="introImageFileInput">
               <i class="fas fa-upload"></i> Subir imagen
@@ -3150,10 +3235,10 @@
         <div class="settings-section">
           <div class="settings-label">Estado actual</div>
           <div class="info-grid">
-            <div class="info-card"><div class="info-card-label">Tema</div><div class="info-card-value" id="infoTheme">Azul</div></div>
+            <div class="info-card"><div class="info-card-label">Tema</div><div class="info-card-value" id="infoTheme">Personalizado</div></div>
             <div class="info-card"><div class="info-card-label">Voz</div><div class="info-card-value" id="infoVoice" style="font-size:9px;">—</div></div>
             <div class="info-card"><div class="info-card-label">Módulos</div><div class="info-card-value" id="infoModules">5</div></div>
-            <div class="info-card"><div class="info-card-label">Apps</div><div class="info-card-value" id="infoApps">22</div></div>
+            <div class="info-card"><div class="info-card-label">Apps</div><div class="info-card-value" id="infoApps">27</div></div>
           </div>
         </div>
         <div class="settings-section">
@@ -3179,9 +3264,6 @@
             <div>
               <div class="toggle-label">Gestos de mano (sin contacto)</div>
               <div class="toggle-description">Solo en este dispositivo (no se sincroniza). Solo el índice: 1 mano = apuntar. En PC, 2 manos cargan el clic. En móvil basta 1 índice. Cámara oculta.</div>
-
-
-
             </div>
             <label class="toggle-switch"><input type="checkbox" id="toggleHandGesture"><span class="toggle-slider"></span></label>
           </div>
@@ -3201,7 +3283,6 @@
 
         <div class="settings-section">
           <div class="settings-label">Recordatorios</div>
-
 
           <div class="reminder-form">
             <input type="text" id="remTitleInput" placeholder="Tema del recordatorio" maxlength="80">
@@ -3273,6 +3354,142 @@
 
 <script>
   // ============================================================
+  // UTILIDADES DE COLOR PERSONALIZADO (ESTILO WORD)
+  // ============================================================
+  const WORD_STANDARD_COLORS = [
+    '#C90815', '#EB8014', '#C6A85B', '#0A9946', '#2A9689',
+    '#00D4FF', '#0066FF', '#4A6FA5', '#5E059E', '#FF44D4'
+  ];
+
+  const PRESET_THEME_COLORS = {
+    'theme-blue': '#00d4ff',
+    'theme-pink': '#ff44d4',
+    'theme-green': '#44ff88',
+    'theme-purple': '#a044ff',
+    'theme-red': '#ff5544',
+    'theme-gold': '#c6a85b',
+    'theme-teal': '#2A9689',
+    'theme-silver': '#B2ADA9',
+    'theme-steel': '#6481C9',
+    'theme-crimson': '#C90815',
+    'theme-orange': '#EB8014',
+    'theme-forest': '#0A9946',
+    'theme-violet': '#5E059E',
+    'theme-graphite': '#3D4F5F',
+    'theme-slate': '#5C6B73',
+    'theme-champagne': '#A89F91',
+    'theme-ivory': '#C5BDB2',
+    'theme-navy': '#1B3A4B',
+    'theme-corpblue': '#4A6FA5',
+    'theme-sage': '#6B8F71',
+    'theme-deeptl': '#2C6E6A',
+    'theme-bronze': '#8B7355',
+    'theme-terra': '#A67C52',
+    'theme-burgundy': '#6B2D3C'
+  };
+
+  function normalizeHexColor(input, fallback = '#C6A85B') {
+    if (typeof input !== 'string') return fallback;
+    let s = input.trim();
+    if (!s.startsWith('#')) s = '#' + s;
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+      s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) {
+      return s.toUpperCase();
+    }
+    return fallback;
+  }
+
+  function hexToRgb(hex) {
+    const clean = normalizeHexColor(hex, '#C6A85B').slice(1);
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return { r, g, b };
+  }
+
+  function rgbToHex(r, g, b) {
+    const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+    return '#' + [clamp(r), clamp(g), clamp(b)]
+      .map(x => x.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return { h, s, l };
+  }
+
+  function hslToRgb(h, s, l) {
+    let r, g, b;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return { r: r * 255, g: g * 255, b: b * 255 };
+  }
+
+  function adjustLightness(hex, deltaL, satScale = 1) {
+    const { r, g, b } = hexToRgb(hex);
+    const hsl = rgbToHsl(r, g, b);
+    const nextS = Math.max(0, Math.min(1, hsl.s * satScale));
+    const nextL = Math.max(0.05, Math.min(0.95, hsl.l + deltaL));
+    const out = hslToRgb(hsl.h, nextS, nextL);
+    return rgbToHex(out.r, out.g, out.b);
+  }
+
+  /**
+   * Deriva la paleta completa (--orb-color-1, --orb-color-2, --orb-color-3,
+   * --orb-glow, --accent, --gold) a partir de un único color hexadecimal.
+   */
+  function computeOrbPaletteFromHex(hex) {
+    const baseHex = normalizeHexColor(hex, '#C6A85B');
+    const { r, g, b } = hexToRgb(baseHex);
+    const color1 = adjustLightness(baseHex, 0.14, 1.05);
+    const color2 = baseHex;
+    const color3 = adjustLightness(baseHex, -0.34, 0.95);
+    const accentHex = adjustLightness(baseHex, 0.04, 1.0);
+    return {
+      hex: baseHex,
+      color1,
+      color2,
+      color3,
+      glow: `${r}, ${g}, ${b}`,
+      accent: accentHex,
+      gold: accentHex
+    };
+  }
+
+  // ============================================================
   // CONFIGURACIÓN
   // ============================================================
   const DEFAULT_SETTINGS = {
@@ -3282,7 +3499,9 @@
     FACE_TEMPLATE: null,
     FACE_THUMB: null,
     FACE_PASSWORD: '',
-    THEME: 'theme-gold',
+    THEME: 'theme-custom',
+    CUSTOM_ORB_COLOR: '#C6A85B',
+    RECENT_ORB_COLORS: [],
     DEFAULT_CITY: 'Madrid',
     CITY_AUTO: false,
     LAT: null,
@@ -3306,6 +3525,14 @@
   let settings = { ...DEFAULT_SETTINGS };
   try { const s = localStorage.getItem('meta-hud-settings'); if (s) Object.assign(settings, JSON.parse(s)); } catch (e) {}
 
+  if (!Array.isArray(settings.RECENT_ORB_COLORS)) {
+    settings.RECENT_ORB_COLORS = [];
+  }
+  settings.CUSTOM_ORB_COLOR = normalizeHexColor(
+    settings.CUSTOM_ORB_COLOR || PRESET_THEME_COLORS[settings.THEME] || '#C6A85B',
+    '#C6A85B'
+  );
+
   if (typeof settings.REST_PHRASE === 'string') {
     const old = settings.REST_PHRASE.trim();
     if (old && (!Array.isArray(settings.REST_PHRASES) || settings.REST_PHRASES.length === 0)) {
@@ -3316,7 +3543,6 @@
   if (!Array.isArray(settings.REST_PHRASES)) {
     settings.REST_PHRASES = [];
   }
-  // Strip the old default phrase if it was the only one stored from previous versions
   if (settings.REST_PHRASES.length === 1 && settings.REST_PHRASES[0] === 'El control interno es responsabilidad de todos') {
     settings.REST_PHRASES = [];
     try { localStorage.setItem('meta-hud-settings', JSON.stringify(settings)); } catch (e) {}
@@ -3331,7 +3557,6 @@
   if (settings.FACE_TEMPLATE && !Array.isArray(settings.FACE_TEMPLATE)) {
     settings.FACE_TEMPLATE = null;
   }
-  // Migrar plantilla única antigua → FACE_PROFILES
   if (Array.isArray(settings.FACE_TEMPLATE) && settings.FACE_TEMPLATE.length === 128) {
     const already = settings.FACE_PROFILES.some(p => p && Array.isArray(p.descriptor) && p.descriptor.length === 128);
     if (!already) {
@@ -3344,7 +3569,6 @@
       });
     }
   }
-  // Limpiar perfiles inválidos
   settings.FACE_PROFILES = (settings.FACE_PROFILES || []).filter(p =>
     p && typeof p === 'object' && Array.isArray(p.descriptor) && p.descriptor.length === 128
   ).map(p => ({
@@ -3354,8 +3578,6 @@
     thumb: typeof p.thumb === 'string' ? p.thumb : null,
     createdAt: p.createdAt || new Date().toISOString()
   })).filter(p => p.descriptor.length === 128);
-  // Compat: FACE_TEMPLATE = primer perfil (para código legado)
-  // Deduplicar por descriptor (por si hubo altas repetidas en versiones anteriores)
   try {
     const kept = [];
     for (const p of settings.FACE_PROFILES) {
@@ -3390,7 +3612,7 @@
   function normalizeAirDwellSec(v, fallback) {
     const n = parseFloat(v);
     if (!Number.isFinite(n) || n < 0.1) return fallback;
-    return n; // sin tope máximo (valores muy altos ≈ “casi infinito”)
+    return n;
   }
   settings.AIR_DWELL_SEC_PC = normalizeAirDwellSec(settings.AIR_DWELL_SEC_PC, 1.5);
   settings.AIR_DWELL_SEC_MOBILE = normalizeAirDwellSec(settings.AIR_DWELL_SEC_MOBILE, 2.5);
@@ -3407,7 +3629,6 @@
   if (settings.REST_IMAGE_DURATION_UNIT !== 's' && settings.REST_IMAGE_DURATION_UNIT !== 'min') {
     settings.REST_IMAGE_DURATION_UNIT = 'min';
   }
-  // Imágenes: pueden venir embebidas en settings desde la nube (se extraen después de cargar restImages)
   if (Array.isArray(settings.REST_IMAGES)) {
     try {
       localStorage.setItem('meta-rest-images', JSON.stringify(settings.REST_IMAGES));
@@ -3415,10 +3636,127 @@
     delete settings.REST_IMAGES;
   }
 
-
-
   const voiceSettings = { voiceName: null, rate: 1.05, pitch: 1.15, volume: 1.0 };
   try { const s = localStorage.getItem('meta-voice-settings'); if (s) Object.assign(voiceSettings, JSON.parse(s)); } catch (e) {}
+
+  // ============================================================
+  // APLICACIÓN DE COLOR DEL ORBE (PERSONALIZADO ESTILO WORD)
+  // ============================================================
+  function pushRecentOrbColor(hex) {
+    const norm = normalizeHexColor(hex, '#C6A85B');
+    const prev = Array.isArray(settings.RECENT_ORB_COLORS) ? settings.RECENT_ORB_COLORS : [];
+    const next = [norm, ...prev.filter(c => normalizeHexColor(c, '') !== norm)].slice(0, 8);
+    settings.RECENT_ORB_COLORS = next;
+  }
+
+  function applyOrbColorTheme(hexOrTheme, { recordRecent = false, sync = true, refreshVisuals = true } = {}) {
+    let hex = '#C6A85B';
+    if (typeof hexOrTheme === 'string' && PRESET_THEME_COLORS[hexOrTheme]) {
+      hex = PRESET_THEME_COLORS[hexOrTheme];
+    } else {
+      hex = normalizeHexColor(hexOrTheme, settings.CUSTOM_ORB_COLOR || '#C6A85B');
+    }
+
+    const palette = computeOrbPaletteFromHex(hex);
+    settings.THEME = 'theme-custom';
+    settings.CUSTOM_ORB_COLOR = palette.hex;
+    if (recordRecent) {
+      pushRecentOrbColor(palette.hex);
+    }
+
+    document.body.classList.remove(
+      'theme-blue','theme-pink','theme-green','theme-purple','theme-red','theme-gold',
+      'theme-teal','theme-silver','theme-steel','theme-crimson','theme-orange','theme-forest',
+      'theme-violet','theme-graphite','theme-slate','theme-champagne','theme-ivory','theme-navy',
+      'theme-corpblue','theme-sage','theme-deeptl','theme-bronze','theme-terra','theme-burgundy'
+    );
+    document.body.classList.add('theme-custom');
+
+    const rootStyle = document.body.style;
+    rootStyle.setProperty('--orb-color-1', palette.color1);
+    rootStyle.setProperty('--orb-color-2', palette.color2);
+    rootStyle.setProperty('--orb-color-3', palette.color3);
+    rootStyle.setProperty('--orb-glow', palette.glow);
+    rootStyle.setProperty('--accent', palette.accent);
+    rootStyle.setProperty('--gold', palette.gold);
+
+    const orbCore = document.querySelector('.orb-core');
+    if (orbCore) {
+      orbCore.style.background = `radial-gradient(circle at 40% 40%, #ffffff 0%, color-mix(in srgb, ${palette.color1} 70%, white) 12%, ${palette.color1} 32%, ${palette.color2} 55%, ${palette.color3} 78%, transparent 100%)`;
+    }
+
+    renderWordColorPickerUI();
+
+    if (refreshVisuals) {
+      if (typeof createParticles === 'function') createParticles();
+      if (typeof updateInfoPanel === 'function') updateInfoPanel();
+      if (typeof menuVisible !== 'undefined' && menuVisible && typeof drawConnectors === 'function') {
+        setTimeout(drawConnectors, 150);
+      }
+    }
+
+    if (sync) {
+      saveSettings();
+    }
+  }
+
+  function renderWordColorPickerUI() {
+    const activeHex = normalizeHexColor(settings.CUSTOM_ORB_COLOR || '#C6A85B', '#C6A85B');
+    const { r, g, b } = hexToRgb(activeHex);
+
+    const nativeInput = document.getElementById('customOrbColorInput');
+    const hexInput = document.getElementById('customOrbHexInput');
+    const hexDisplay = document.getElementById('customColorHexDisplay');
+    const trigger = document.getElementById('wordNativeTrigger');
+
+    if (nativeInput && document.activeElement !== nativeInput) {
+      nativeInput.value = activeHex.toLowerCase();
+    }
+    if (hexInput && document.activeElement !== hexInput) {
+      hexInput.value = activeHex;
+    }
+    if (hexDisplay) {
+      hexDisplay.textContent = `${activeHex} · RGB(${r}, ${g}, ${b})`;
+    }
+    if (trigger) {
+      trigger.style.background = activeHex;
+    }
+
+    const stdGrid = document.getElementById('wordStandardPalette');
+    if (stdGrid) {
+      stdGrid.innerHTML = WORD_STANDARD_COLORS.map(col => {
+        const norm = normalizeHexColor(col, '#C6A85B');
+        const isAct = norm === activeHex;
+        return `<button type="button" class="word-chip ${isAct ? 'active' : ''}" data-word-color="${norm}" style="background:${norm};color:${norm}" title="${norm}" aria-label="Color estándar ${norm}"></button>`;
+      }).join('');
+      stdGrid.querySelectorAll('.word-chip').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyOrbColorTheme(btn.dataset.wordColor, { recordRecent: true, sync: true, refreshVisuals: true });
+        });
+      });
+    }
+
+    const recGrid = document.getElementById('wordRecentPalette');
+    if (recGrid) {
+      const recents = Array.isArray(settings.RECENT_ORB_COLORS) ? settings.RECENT_ORB_COLORS : [];
+      if (!recents.length) {
+        recGrid.innerHTML = '<div class="word-recent-empty">Sin colores recientes aún</div>';
+      } else {
+        recGrid.innerHTML = recents.map(col => {
+          const norm = normalizeHexColor(col, '#C6A85B');
+          const isAct = norm === activeHex;
+          return `<button type="button" class="word-chip ${isAct ? 'active' : ''}" data-word-color="${norm}" style="background:${norm};color:${norm}" title="${norm}" aria-label="Color reciente ${norm}"></button>`;
+        }).join('');
+        recGrid.querySelectorAll('.word-chip').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyOrbColorTheme(btn.dataset.wordColor, { recordRecent: true, sync: true, refreshVisuals: true });
+          });
+        });
+      }
+    }
+  }
 
   // ============================================================
   // SUPABASE — sincronización multi-dispositivo
@@ -3456,7 +3794,6 @@
 
   async function pushCloudState() {
     if (!supabaseClient || applyingRemote) return false;
-    // Esperar si hay otro push en curso (hasta ~8 s)
     let waited = 0;
     while (syncInFlight && waited < 8000) {
       await new Promise(r => setTimeout(r, 150));
@@ -3465,8 +3802,6 @@
     if (syncInFlight) return false;
     syncInFlight = true;
     try {
-      // MIC / gestos / tiempos de clic digital son por dispositivo (no se sincronizan).
-      // Rostro + bloqueo facial SÍ se sincronizan (multi-dispositivo).
       const settingsForCloud = { ...settings };
       delete settingsForCloud.MIC_ENABLED;
       delete settingsForCloud.HAND_GESTURE_ENABLED;
@@ -3474,15 +3809,12 @@
       delete settingsForCloud.AIR_DWELL_SEC_MOBILE;
       delete settingsForCloud._faceClearedIntentionally;
 
-      // Fotos de descanso: fuente de verdad en Supabase
       try {
         settingsForCloud.REST_IMAGES = (typeof restImages !== 'undefined' && Array.isArray(restImages)) ? restImages : [];
       } catch (e) {
         settingsForCloud.REST_IMAGES = [];
       }
 
-      // --- Protección de rostros: no pisar lista remota con lista local vacía ---
-      // (salvo borrado explícito)
       let faceCleared = !!settings._faceClearedIntentionally;
       const localProfiles = Array.isArray(settingsForCloud.FACE_PROFILES)
         ? settingsForCloud.FACE_PROFILES.filter(p => p && Array.isArray(p.descriptor) && p.descriptor.length === 128)
@@ -3500,7 +3832,6 @@
           if (rSet && Array.isArray(rSet.FACE_PROFILES)) {
             remoteProfiles = rSet.FACE_PROFILES.filter(p => p && Array.isArray(p.descriptor) && p.descriptor.length === 128);
           }
-          // Migrar plantilla única remota si no hay perfiles
           if (!remoteProfiles.length && rSet && Array.isArray(rSet.FACE_TEMPLATE) && rSet.FACE_TEMPLATE.length === 128) {
             remoteProfiles = [{
               id: 'legacy-remote',
@@ -3524,7 +3855,6 @@
         }
       }
 
-      // Compat campos legados
       if (settingsForCloud.FACE_PROFILES.length) {
         settingsForCloud.FACE_TEMPLATE = settingsForCloud.FACE_PROFILES[0].descriptor;
         settingsForCloud.FACE_THUMB = settingsForCloud.FACE_PROFILES[0].thumb || null;
@@ -3541,7 +3871,6 @@
         reminders: typeof reminders !== 'undefined' ? reminders : [],
         updated_at: new Date().toISOString()
       };
-      // Intentar con columnas dedicadas; si no existen en Supabase, reintentar solo con settings JSONB
       const payloadWithFaceCols = {
         ...basePayload,
         face_lock_enabled: !!settingsForCloud.FACE_LOCK_ENABLED,
@@ -3576,12 +3905,10 @@
       if (data && data.updated_at) {
         lastRemoteUpdatedAt = data.updated_at;
       }
-      // Confirmación en consola (útil al depurar multi-dispositivo)
       try {
         const has = isValidFaceTemplate(settingsForCloud.FACE_TEMPLATE);
         console.log('☁️ Cloud push OK — face:', has, 'lock:', !!settingsForCloud.FACE_LOCK_ENABLED);
       } catch (e) {}
-      // Mantener autoridad local un poco más para ignorar echoes de realtime
       setTimeout(() => {
         try {
           delete settings._faceClearedIntentionally;
@@ -3606,7 +3933,6 @@
         const localHand = settings.HAND_GESTURE_ENABLED;
         const localDwellPc = settings.AIR_DWELL_SEC_PC;
         const localDwellMob = settings.AIR_DWELL_SEC_MOBILE;
-        // Preservar rostros locales si hay escritura reciente (borrar/añadir)
         const skipFaceRemote = (typeof faceLocalWriteUntil === 'number' && Date.now() < faceLocalWriteUntil)
           || !!settings._faceListAuthoritative
           || !!settings._faceClearedIntentionally;
@@ -3618,24 +3944,35 @@
         const localFaceThumb = settings.FACE_THUMB;
 
         Object.assign(settings, row.settings);
-        // Micrófono, gestos y tiempos de clic son locales por dispositivo
         settings.MIC_ENABLED = typeof localMic === 'boolean' ? localMic : true;
         settings.HAND_GESTURE_ENABLED = typeof localHand === 'boolean' ? localHand : false;
         settings.AIR_DWELL_SEC_PC = normalizeAirDwellSec(localDwellPc, 1.5);
         settings.AIR_DWELL_SEC_MOBILE = normalizeAirDwellSec(localDwellMob, 2.5);
 
+        settings.CUSTOM_ORB_COLOR = normalizeHexColor(
+          settings.CUSTOM_ORB_COLOR || PRESET_THEME_COLORS[settings.THEME] || '#C6A85B',
+          '#C6A85B'
+        );
+        settings.THEME = 'theme-custom';
+        if (!Array.isArray(settings.RECENT_ORB_COLORS)) {
+          settings.RECENT_ORB_COLORS = [];
+        } else {
+          settings.RECENT_ORB_COLORS = settings.RECENT_ORB_COLORS
+            .map(c => normalizeHexColor(c, ''))
+            .filter(Boolean)
+            .slice(0, 8);
+        }
+
         if (skipFaceRemote) {
-          // Mantener lista local (p. ej. tras eliminar un rostro)
           settings.FACE_PROFILES = localFaceProfiles;
           settings.FACE_LOCK_ENABLED = localFaceLock;
           settings.FACE_TEMPLATE = localFaceTpl;
           settings.FACE_THUMB = localFaceThumb;
           try { console.log('☁️ Skip remote face apply (local write). profiles:', localFaceProfiles.length); } catch (e) {}
         } else {
-          // Normalizar perfiles faciales remotos
           if (!Array.isArray(settings.FACE_PROFILES)) settings.FACE_PROFILES = [];
           settings.FACE_PROFILES = settings.FACE_PROFILES.filter(p =>
-            p && Array.isArray(p.descriptor) && p.descriptor.length === 128
+            p && typeof p === 'object' && Array.isArray(p.descriptor) && p.descriptor.length === 128
           ).map(p => ({
             id: p.id || ('face-' + Math.random().toString(36).slice(2, 9)),
             name: (p.name || 'Usuario').toString().slice(0, 40),
@@ -3643,9 +3980,7 @@
             thumb: typeof p.thumb === 'string' ? p.thumb : null,
             createdAt: p.createdAt || new Date().toISOString()
           })).filter(p => p.descriptor.length === 128);
-          // Deduplicar por similitud facial
           if (typeof dedupeFaceProfilesInPlace === 'function') dedupeFaceProfilesInPlace();
-          // Migrar FACE_TEMPLATE único remoto → perfiles
           if (!settings.FACE_PROFILES.length && Array.isArray(settings.FACE_TEMPLATE) && settings.FACE_TEMPLATE.length === 128) {
             settings.FACE_PROFILES.push({
               id: 'legacy-remote',
@@ -3717,13 +4052,8 @@
 
   function applySyncedSettingsToUI() {
     try {
-      // Tema
-      document.body.classList.remove('theme-blue','theme-pink','theme-green','theme-purple','theme-red','theme-gold','theme-teal','theme-silver','theme-steel','theme-crimson','theme-orange','theme-forest','theme-violet','theme-graphite','theme-slate','theme-champagne','theme-ivory','theme-navy','theme-corpblue','theme-sage','theme-deeptl','theme-bronze','theme-terra','theme-burgundy');
-      document.body.classList.add(settings.THEME || 'theme-gold');
-      document.querySelectorAll('.color-swatch').forEach(s => {
-        s.classList.toggle('active', s.dataset.theme === settings.THEME);
-      });
-      // Controles de settings
+      applyOrbColorTheme(settings.CUSTOM_ORB_COLOR, { recordRecent: false, sync: false, refreshVisuals: true });
+
       if (rateSlider) { rateSlider.value = voiceSettings.rate; rateValue.textContent = Number(voiceSettings.rate).toFixed(2); }
       if (pitchSlider) { pitchSlider.value = voiceSettings.pitch; pitchValue.textContent = Number(voiceSettings.pitch).toFixed(2); }
       if (volumeSlider) { volumeSlider.value = voiceSettings.volume; volumeValue.textContent = Number(voiceSettings.volume).toFixed(2); }
@@ -3749,12 +4079,9 @@
       if (typeof renderRestPhrases === 'function') renderRestPhrases();
       if (typeof renderSettingsReminders === 'function') renderSettingsReminders();
       if (typeof renderRestReminders === 'function') renderRestReminders();
-      if (typeof renderRestPhrases === 'function') renderRestPhrases();
       if (typeof loadVoices === 'function') loadVoices();
       if (typeof populateVoiceSelect === 'function') populateVoiceSelect();
-      // Si está en descanso, refrescar frases
       if (!attentionActive && typeof startPhraseRotation === 'function') startPhraseRotation();
-      // Intro inputs (sincronizados)
       try {
         const introLogoInput = document.getElementById('introLogoInput');
         const introTextInput = document.getElementById('introTextInput');
@@ -3817,7 +4144,6 @@
     }
     const remote = await pullCloudState();
     if (remote) {
-      // Si hay datos remotos, prevalecen (fuente de verdad multi-dispositivo)
       const hasRemoteData =
         (remote.settings && Object.keys(remote.settings).length > 0) ||
         (Array.isArray(remote.reminders) && remote.reminders.length > 0) ||
@@ -3826,12 +4152,6 @@
         !!remote.face_lock_enabled;
       if (hasRemoteData) {
         applyRemoteState(remote, { skipUI: true });
-        // Si este dispositivo tiene rostro local y la nube no, subir
-        const localHas = isValidFaceTemplate(settings.FACE_TEMPLATE);
-        const remoteHas = (isValidFaceTemplate(settings.FACE_TEMPLATE));
-        // Tras applyRemoteState, settings ya refleja remoto. Si local tenía rostro y remoto no, re-subir.
-        // (apply ya mezcló; si local tenía y remoto no, Object.assign no borra keys ausentes...)
-        // Forzar: si la fila remota no trae plantilla pero local sí, push.
         const remoteHasProfiles = remote.settings && Array.isArray(remote.settings.FACE_PROFILES)
           && remote.settings.FACE_PROFILES.some(p => p && Array.isArray(p.descriptor) && p.descriptor.length === 128);
         const remoteTpl = (remote.settings && Array.isArray(remote.settings.FACE_TEMPLATE) && remote.settings.FACE_TEMPLATE.length === 128)
@@ -3864,11 +4184,9 @@
           }
         }
       } else {
-        // Tabla vacía: subir estado local actual
         await pushCloudState();
       }
     } else {
-      // Primera vez: crear fila con estado local
       await pushCloudState();
     }
     syncReady = true;
@@ -3918,7 +4236,8 @@
     genium:    { id:'genium', label:'Genium', section:'administracion', icon:'fa-lightbulb', url:"https://internalcontrolengineering.github.io/Genium_/" },
     omnes:     { id:'omnes', label:'Omnes', section:'administracion', icon:'fa-envelope-open', url:"https://internalcontrolengineering.github.io/Omnes_/" },
     census:    { id:'census', label:'Census', section:'administracion', icon:'fa-people-group', url:"https://internalcontrolengineering.github.io/Census_/" },
-    biosync:    { id:'biosync', label:'BioSync', section:'administracion', icon:'fa-calendar-check', url:"https://internalcontrolengineering.github.io/BioSync_/" },
+    biosync:   { id:'biosync', label:'BioSync', section:'administracion', icon:'fa-calendar-check', url:"https://internalcontrolengineering.github.io/BioSync_/" },
+    noir:      { id:'noir', label:'Noir', section:'administracion', icon:'fa-book', url:"https://internalcontrolengineering.github.io/Noir_/" },
     csw_donatarias: { id:'csw_donatarias', label:'CSW Donatarias', section:'ingenieria', icon:'fa-hand-holding-heart', url:"https://internalcontrolengineering.github.io/DonatariasCSW/" },
     ido:            { id:'ido', label:'iDO CSW', section:'ingenieria', icon:'fa-id-card', url:"https://internalcontrolengineering.github.io/iDO_/" },
     APPD:           { id:'APPD', label:'APPD', section:'ingenieria', icon:'fa-file-invoice-dollar', url:"https://internalcontrolengineering.github.io/APPerformanceDashboard_/" },
@@ -4010,7 +4329,6 @@
     return !!(panel && panel.classList.contains('visible'));
   }
 
-  // Vigilante de inactividad por intervalo (más fiable en móviles que setTimeout anidados)
   let idleWatchInterval = null;
 
   function isFaceScanOpen() {
@@ -4023,9 +4341,6 @@
     idleWatchInterval = setInterval(() => {
       if (!attentionActive) return;
       if (isSpeaking || speakCooldown || awaitingCommand) return;
-      // No contar inactividad mientras el escáner facial está abierto.
-      // El bloqueo facial sigue protegiendo menú/ajustes; no debe impedir el auto-descanso
-      // tras despertar (enterRestMode limpia la sesión facial a propósito).
       try {
         if (typeof isFaceScanOpen === 'function' && isFaceScanOpen()) return;
       } catch (e) {}
@@ -4045,9 +4360,7 @@
     }
   }
 
-  // Compatibilidad con llamadas existentes
   function resetIdleTimer() {
-    // Solo marca actividad reciente si se llama tras una acción; el watcher se encarga del resto
     if (!isSpeaking && !speakCooldown) {
       // no resetea lastActivityAt aquí — registerActivity lo hace
     }
@@ -4077,7 +4390,6 @@
 
     window.addEventListener('mousedown', guarded(registerActivity), { passive: true });
     window.addEventListener('keydown', guarded(registerActivity));
-    // En móvil: solo touchstart cuenta (no touchmove continuo al sostener el teléfono)
     window.addEventListener('touchstart', guarded(registerActivity), { passive: true });
     window.addEventListener('wheel', guarded(registerActivity), { passive: true });
     window.addEventListener('focus', guarded(registerActivity));
@@ -4091,14 +4403,13 @@
     try { if (typeof clearFaceSession === 'function') clearFaceSession(); } catch (e) {}
     try { clearFaceSession(); } catch (e) {}
     if (!attentionActive && document.getElementById('restDashboard')?.classList.contains('visible')) {
-      return; // ya en descanso
+      return;
     }
     attentionActive = false;
     awaitingCommand = false;
     clearTimeout(awaitingCommandTimeout);
     stopIdleWatcher();
 
-    // Cerrar menú y panel de apps aunque estuvieran abiertos (PC y móvil)
     if (menuVisible) hideMenu();
     closeSideAppsPanel();
     previewModule = null;
@@ -4129,7 +4440,6 @@
     startRestClock();
     refreshWeatherForRest();
     updateInfoPanel();
-    // Siempre comenzar descanso en fase INFO (foto solo después de "Mostrar info")
     hideRestImage();
     startRestImageCycle();
 
@@ -4162,12 +4472,10 @@
     stopPhraseRotation();
     stopRestImageCycle();
 
-    // El contador de inactividad solo corre tras acceso facial (si el bloqueo está activo)
     lastActivityAt = Date.now();
     startIdleWatcher();
     setTimeout(() => { try { checkRemindersDue(); } catch (e) {} }, 400);
   }
-
 
   let restClockInterval = null;
   let weatherCache = null;
@@ -4182,7 +4490,6 @@
   let currentPhraseIndex = 0;
   const REST_PHRASE_DURATION_MS = 60000;
 
-  // --- Imágenes modo descanso: memoria + Supabase (localStorage solo caché opcional) ---
   let restImages = [];
   try {
     const raw = localStorage.getItem('meta-rest-images');
@@ -4192,11 +4499,10 @@
     }
   } catch (e) { restImages = []; }
 
-  let restImageCycleTimer = null; // phase timer
-  let restImageHideTimer = null;  // kept for compatibility
+  let restImageCycleTimer = null;
+  let restImageHideTimer = null;
   let restImageShowing = false;
   let restLastImageIdx = -1;
-  /** Fase del ciclo de descanso: 'idle' | 'info' | 'image' */
   let restImagePhase = 'idle';
 
   function estimateDataUrlBytes(dataUrl) {
@@ -4206,7 +4512,6 @@
     return Math.ceil(b64.length * 0.75);
   }
 
-  /** Caché local opcional: si falla el quota del navegador, no importa (la nube es la fuente de verdad). */
   function cacheRestImagesLocally() {
     try {
       localStorage.setItem('meta-rest-images', JSON.stringify(restImages));
@@ -4214,7 +4519,6 @@
     } catch (e) {
       try { localStorage.removeItem('meta-rest-images'); } catch (e2) {}
       try {
-        // Intento mínimo: solo metadatos sin dataUrl para no saturar
         localStorage.setItem('meta-rest-images-meta', JSON.stringify(
           restImages.map(({ id, name, addedAt, w, h, bytes }) => ({ id, name, addedAt, w, h, bytes }))
         ));
@@ -4225,7 +4529,6 @@
 
   async function saveRestImages({ silent = false } = {}) {
     cacheRestImagesLocally();
-    // Forzar push a Supabase (fuente de verdad multi-dispositivo)
     clearTimeout(syncDebounceTimer);
     const ok = await pushCloudState();
     if (!ok && !silent) {
@@ -4234,10 +4537,6 @@
     return ok;
   }
 
-  /**
-   * Redimensiona para verse completa en laptop y móvil (lado largo ~960px)
-   * y comprime hasta un tamaño razonable para subir a Supabase.
-   */
   function resizeImageFile(file, maxSide = 960, maxBytes = 120000) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -4268,12 +4567,10 @@
           };
 
           try {
-            // Primero a resolución de pantalla (960) con calidades decrecientes
             for (const q of [0.7, 0.58, 0.48, 0.4, 0.32]) {
               dataUrl = encodeAt(side, q);
               if (estimateDataUrlBytes(dataUrl) <= maxBytes) break;
             }
-            // Si sigue grande, bajar resolución
             while (estimateDataUrlBytes(dataUrl) > maxBytes && side > 420) {
               side = Math.round(side * 0.78);
               dataUrl = encodeAt(side, 0.38);
@@ -4333,7 +4630,6 @@
       renderRestImageThumbs();
       const ok = await saveRestImages({ silent: true });
       if (!ok) {
-        // No revertir: se quedan en memoria en este dispositivo; se reintentará en el próximo sync
         cacheRestImagesLocally();
         scheduleCloudSync();
         alert('Las fotos se añadieron en este dispositivo. La sincronización con la nube falló temporalmente; se reintentará automáticamente.');
@@ -4347,9 +4643,8 @@
       if (uploadBtn) {
         uploadBtn.style.opacity = '';
         uploadBtn.style.pointerEvents = '';
-        // restaurar contenido del label si se alteró
         if (prevLabel && !uploadBtn.querySelector('input')) {
-          /* leave as is – label contains input */
+          /* leave as is */
         }
       }
     }
@@ -4453,7 +4748,6 @@
     const stack = document.getElementById('restStack');
     if (!panel || !imgEl) return;
 
-    // Reiniciar animación suave de la foto
     imgEl.style.transition = 'none';
     imgEl.style.opacity = '0.85';
     imgEl.style.transform = 'scale(1.05)';
@@ -4463,7 +4757,6 @@
 
     restImageShowing = true;
     if (stack) stack.classList.add('showing-image');
-    // Pequeño desfase para que el fade-out de info empiece junto con el fade-in de la foto
     requestAnimationFrame(() => {
       panel.classList.add('visible');
       panel.setAttribute('aria-hidden', 'false');
@@ -4492,16 +4785,8 @@
     hideRestImage();
   }
 
-  /**
-   * Ciclo de descanso (máquina de estados):
-   *   INFO (mostrar info = REST_IMAGE_INTERVAL_MS) →
-   *   FOTO (mostrar foto = REST_IMAGE_DURATION_MS) →
-   *   (crossfade) → INFO → …
-   * Siempre arranca en INFO. Nunca muestra foto al entrar en descanso.
-   */
   function startRestImageCycle() {
     stopRestImageCycle();
-    // Sin fotos: solo info (frase, hora, clima, recordatorios)
     if (!restImages.length) return;
     if (attentionActive) return;
     enterRestInfoPhase();
@@ -4514,7 +4799,6 @@
       return;
     }
     restImagePhase = 'info';
-    // Garantizar que se vea la info (frase, reloj, clima, recordatorios)
     hideRestImage();
     const interval = Math.max(5000, Number(settings.REST_IMAGE_INTERVAL_MS) || 300000);
     clearRestImageTimers();
@@ -4542,7 +4826,6 @@
         restImagePhase = 'idle';
         return;
       }
-      // Esperar el crossfade antes de volver a contar el tiempo de info
       restImageCycleTimer = setTimeout(() => {
         restImageCycleTimer = null;
         if (!attentionActive && restImages.length) enterRestInfoPhase();
@@ -4714,15 +4997,13 @@
     }, 620);
   }
 
-  const REMINDER_SNOOZE_MS = 10 * 60 * 1000; // 10 minutos
-  let reminderAlertQueue = []; // ids pendientes de mostrar en secuencia
+  const REMINDER_SNOOZE_MS = 10 * 60 * 1000;
+  let reminderAlertQueue = [];
 
-  /** Pendientes = no confirmados de lectura (incluye pospuestos y vencidos) */
   function getPendingReminders() {
     return reminders
       .filter(r => !r.done && !r.dismissed)
       .sort((a, b) => {
-        // Primero vencidos sin posponer, luego pospuestos, luego futuros
         const now = Date.now();
         const rank = (r) => {
           if (r.at <= now && !(r.snoozeUntil && r.snoozeUntil > now)) return 0;
@@ -4735,21 +5016,17 @@
       });
   }
 
-
-  /** Vencidos que deben mostrarse ahora (no confirmados; respetan posponer / reaviso 10 min) */
   function getRemindersNeedingAlert(now = Date.now()) {
     return reminders
       .filter(r => {
         if (r.done || r.dismissed) return false;
-        if (r.at > now) return false; // aún no toca
+        if (r.at > now) return false;
         if (r.snoozeUntil && r.snoozeUntil > now) return false;
-        // Si ya se mostró, reavisar solo tras 10 min sin confirmar
         if (r.lastNotifiedAt && (now - r.lastNotifiedAt) < REMINDER_SNOOZE_MS) return false;
         return true;
       })
       .sort((a, b) => a.at - b.at);
   }
-
 
   function renderRestReminders() {
     const list = document.getElementById('restRemindersList');
@@ -4769,7 +5046,6 @@
       return `<div class="rest-reminder-item"><i class="fas fa-bell"></i><div><div>${escapeHtml(r.title)}</div><div class="rest-reminder-time">${when}${extra}</div></div></div>`;
     }).join('');
   }
-
 
   function renderSettingsReminders() {
     const list = document.getElementById('reminderList');
@@ -4882,7 +5158,7 @@
     if (!input) return;
     try {
       if (typeof input.showPicker === 'function') input.showPicker();
-    } catch (e) { /* ignore if not allowed */ }
+    } catch (e) {}
   }
 
   function startEditReminderDateTime(el) {
@@ -4912,7 +5188,6 @@
     el.appendChild(dateInput);
     el.appendChild(timeInput);
     dateInput.focus();
-    // Abrir calendario desplegable al entrar en modo edición
     setTimeout(() => openNativePicker(dateInput), 50);
     dateInput.addEventListener('click', () => openNativePicker(dateInput));
     timeInput.addEventListener('click', () => openNativePicker(timeInput));
@@ -4943,7 +5218,7 @@
     };
     dateInput.addEventListener('keydown', onKey);
     timeInput.addEventListener('keydown', onKey);
-    dateInput.addEventListener('change', () => { /* keep open for time */ });
+    dateInput.addEventListener('change', () => {});
     dateInput.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== timeInput) commit(); }, 180); });
     timeInput.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== dateInput) commit(); }, 180); });
   }
@@ -4976,7 +5251,6 @@
         e.stopPropagation();
         startEditPhrase(el);
       });
-      // Touch: double-tap detection
       let lastTap = 0;
       el.addEventListener('touchend', (e) => {
         const now = Date.now();
@@ -5052,13 +5326,11 @@
     saveReminders();
     renderSettingsReminders();
     renderRestReminders();
-    // Si ya está vencido, mostrar aviso enseguida (META despierta o en descanso)
     if (item.at <= Date.now()) {
       setTimeout(() => { try { checkRemindersDue(); } catch (e) {} }, 150);
     }
     return item;
   }
-
 
   function deleteReminder(id) {
     reminders = reminders.filter(r => r.id !== id);
@@ -5081,7 +5353,6 @@
     });
   }
 
-
   function showReminderAlert(rem, queueRemaining = 0) {
     const alert = document.getElementById('reminderAlert');
     const msg = document.getElementById('reminderAlertMsg');
@@ -5089,17 +5360,15 @@
     const queueEl = document.getElementById('reminderAlertQueue');
     if (!alert || !rem) return;
 
-    // Asegurar que el nodo esté al final del body (encima de menú, ajustes, etc.)
     try {
       if (alert.parentElement !== document.body) {
         document.body.appendChild(alert);
       } else {
-        document.body.appendChild(alert); // reordenar al final
+        document.body.appendChild(alert);
       }
     } catch (e) {}
 
     rem.snoozeUntil = null;
-    // lastNotifiedAt solo tras pintar (abajo), para no “quemar” el aviso si falló la UI
 
     if (msg) msg.textContent = rem.title;
     const d = new Date(rem.at);
@@ -5120,7 +5389,6 @@
       }
     }
 
-    // Forzar visibilidad (despierta o en descanso; PC y móvil)
     alert.classList.add('visible');
     alert.style.display = 'flex';
     alert.style.zIndex = '100000';
@@ -5129,7 +5397,6 @@
     rem.lastNotifiedAt = Date.now();
     saveReminders();
 
-    // Cerrar ajustes si tapan la vista (z más bajo, pero por claridad)
     try {
       const sp = document.getElementById('settingsPanel');
       if (sp && sp.classList.contains('visible')) sp.classList.remove('visible');
@@ -5137,7 +5404,6 @@
 
     try { speak(`Recordatorio: ${rem.title}`); } catch (e) {}
 
-    // Reafirmar en el siguiente frame (algunos móviles no pintan el primer display)
     requestAnimationFrame(() => {
       if (!alert.classList.contains('visible')) return;
       alert.style.display = 'flex';
@@ -5145,8 +5411,6 @@
     });
   }
 
-
-  /** Confirmar lectura: solo así se archiva y no vuelve a salir */
   function acknowledgeReminderAlert() {
     const alert = document.getElementById('reminderAlert');
     if (!alert) return;
@@ -5164,11 +5428,9 @@
     hideReminderAlertUI();
     renderSettingsReminders();
     renderRestReminders();
-    // Siguiente de la cola
     setTimeout(() => processReminderAlertQueue(), 320);
   }
 
-  /** Posponer: NO elimina el recordatorio; solo retrasa el aviso 10 min */
   function snoozeReminderAlert() {
     const alert = document.getElementById('reminderAlert');
     if (!alert) return;
@@ -5179,12 +5441,10 @@
         const now = Date.now();
         rem.snoozeUntil = now + REMINDER_SNOOZE_MS;
         rem.lastNotifiedAt = now;
-        // Explicitamente NO archivar: sigue en Oculto y en descanso
         rem.done = false;
         rem.dismissed = false;
         saveReminders();
       }
-      // Solo sale de la cola de alertas actuales; permanece en listas
       reminderAlertQueue = reminderAlertQueue.filter(qid => qid !== id);
     }
     hideReminderAlertUI();
@@ -5193,8 +5453,6 @@
     setTimeout(() => processReminderAlertQueue(), 320);
   }
 
-
-  /** Compat: nombre antiguo usado por listeners */
   function dismissReminderAlert() {
     acknowledgeReminderAlert();
   }
@@ -5203,13 +5461,11 @@
     const alert = document.getElementById('reminderAlert');
     if (alert && alert.classList.contains('visible')) return;
 
-    // Limpiar ids inválidos de la cola
     reminderAlertQueue = reminderAlertQueue.filter(id => {
       const r = reminders.find(x => x.id === id);
       return r && !r.done && !r.dismissed;
     });
 
-    // Si la cola está vacía, cargar todos los que tocan ahora
     if (!reminderAlertQueue.length) {
       reminderAlertQueue = getRemindersNeedingAlert().map(r => r.id);
     }
@@ -5229,10 +5485,8 @@
     showReminderAlert(rem, reminderAlertQueue.length);
   }
 
-
   function checkRemindersDue() {
     const alert = document.getElementById('reminderAlert');
-    // Si el DOM dice visible pero no se está mostrando (display none), forzar reintento
     if (alert && alert.classList.contains('visible')) {
       const shown = window.getComputedStyle(alert).display !== 'none';
       if (shown) return;
@@ -5241,8 +5495,6 @@
     }
     processReminderAlertQueue();
   }
-
-
 
   let reminderCapture = null;
 
@@ -5402,7 +5654,6 @@
   }
 
   function speak(text, onComplete) {
-    // Sin micrófono/voz activa: no hablar (solo UI)
     if (settings && settings.MIC_ENABLED === false) {
       if (typeof onComplete === 'function') try { onComplete(); } catch (e) {}
       return;
@@ -5428,7 +5679,6 @@
       setTimeout(() => {
         speakCooldown = false;
         if (onComplete) onComplete();
-        // Siempre rearmar el contador de inactividad tras hablar (con o sin micrófono)
         if (attentionActive) {
           lastActivityAt = Date.now();
           startIdleWatcher();
@@ -5453,14 +5703,13 @@
       .trim()
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '') // quita acentos: menú → menu
+      .replace(/[\u0300-\u036f]/g, '')
       .replace(/[.,;:!¡¿?]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
   function isWakeWord(clean) {
-    // meta / méta / oye meta / hola meta…
     return /^(hola|hey|oye|eh|buenas|buenos dias|buenas tardes|buenas noches)?\s*(meta)\b/.test(clean);
   }
 
@@ -5484,17 +5733,15 @@
     const rec = new SpeechRecognition();
     rec.lang = 'es-ES';
     rec.continuous = true;
-    rec.interimResults = false; // solo resultados finales → más fiable en Chrome PC
+    rec.interimResults = false;
     rec.maxAlternatives = 3;
 
     rec.onresult = (event) => {
-      // Permitir oír el comando aunque esté en speakCooldown breve tras "META"
       let final = '';
       let bestAlt = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         if (!event.results[i].isFinal) continue;
         final += event.results[i][0].transcript;
-        // probar alternativas por si "meta" viene mal reconocido
         for (let a = 0; a < event.results[i].length; a++) {
           bestAlt += ' ' + event.results[i][a].transcript;
         }
@@ -5505,13 +5752,11 @@
       const cleanAlt = normalizeVoiceText(bestAlt);
       console.log('🎤 Voz:', clean, '| alts:', cleanAlt);
 
-      // Durante recordatorio por voz
       if (reminderCapture && !isSpeaking) {
         handleReminderCapture(clean);
         return;
       }
 
-      // 1) Palabra de activación META (sola o con comando)
       if (isWakeWord(clean) || isWakeWord(cleanAlt)) {
         registerActivity();
         wakeUp();
@@ -5519,14 +5764,12 @@
         if (cmd) {
           awaitingCommand = false;
           clearTimeout(awaitingCommandTimeout);
-          // Si está hablando, encolar el comando
           if (isSpeaking || speakCooldown) {
             setTimeout(() => executeCommand(cmd), 400);
           } else {
             executeCommand(cmd);
           }
         } else {
-          // Solo "META" → esperar el comando unos segundos (sin bloquear el idle del todo)
           armAwaitingCommand(10000);
           if (!isSpeaking && !speakCooldown) {
             speak('Te escucho');
@@ -5535,9 +5778,8 @@
         return;
       }
 
-      // 2) Ventana tras decir META: el siguiente enunciado es el comando
       if (awaitingCommand && attentionActive) {
-        if (isSpeaking) return; // esperar a que termine "Te escucho"
+        if (isSpeaking) return;
         awaitingCommand = false;
         clearTimeout(awaitingCommandTimeout);
         registerActivity();
@@ -5545,7 +5787,6 @@
         return;
       }
 
-      // 3) Despertar desde descanso
       if (!attentionActive) {
         if (/\b(despierta|activar|reactivar|levantate|levanta)\b/.test(clean) ||
             (/\bmeta\b/.test(clean) && /\b(despierta|activar|levanta)\b/.test(clean))) {
@@ -5555,8 +5796,6 @@
         return;
       }
 
-      // 4) Con atención activa, también aceptar comandos directos sin META
-      //    (abre menú, clima, etc.) si no estamos en cooldown de habla
       if (!isSpeaking && !speakCooldown) {
         if (/\b(abre|abrir|muestra|mostrar|cierra|cerrar|clima|hora|fecha|descansa|recordatorio)\b/.test(clean)) {
           registerActivity();
@@ -5575,7 +5814,6 @@
         updateMicToggleUI();
         return;
       }
-      // no-speech, aborted, network, etc. → reintentar
       if (settings.MIC_ENABLED && micPermissionGranted) {
         clearTimeout(restartTimeout);
         restartTimeout = setTimeout(() => startRecognition(), 500);
@@ -5600,7 +5838,6 @@
     if (!settings.MIC_ENABLED) return;
     if (!recognition || recognitionActive) return;
     try { recognition.start(); } catch (e) {
-      // InvalidStateError si ya está corriendo
       recognitionActive = false;
       setTimeout(() => {
         try { if (settings.MIC_ENABLED && recognition && !recognitionActive) recognition.start(); } catch (e2) {}
@@ -5649,7 +5886,6 @@
       updateMicToggleUI();
       return;
     }
-    // Activar
     if (!SpeechRecognition) {
       settings.MIC_ENABLED = false;
       saveSettings();
@@ -5670,7 +5906,6 @@
     updateMicToggleUI();
   }
 
-  /** Alias de voz → id de app (errores frecuentes del reconocimiento) */
   const APP_VOICE_ALIASES = {
     visum: ['visum', 'bisum', 'vizum', 'vison', 'bison', 'vision', 'visun'],
     matrizDocumental: ['matriz documental', 'matriz', 'documental', 'matris documental', 'matri documental', 'la matriz'],
@@ -5687,6 +5922,7 @@
     genium: ['genium', 'genio', 'yenium'],
     omnes: ['omnes', 'omnis', 'hombres'],
     census: ['census', 'censo', 'sensus'],
+    noir: ['noir', 'nuar', 'noar'],
     hermes: ['hermes', 'jermes', 'ernes'],
     csw_donatarias: ['csw donatarias', 'donatarias', 'donataria'],
     ido: ['ido', 'ido csw', 'i do', 'ido se se doble u'],
@@ -5699,7 +5935,6 @@
 
   function findAppByVoice(act) {
     const raw = normalizeVoiceText(act);
-    // Quitar verbos de apertura para quedarnos con el nombre
     const name = raw
       .replace(/^(meta\s+)?(abre|abrir|muestra|mostrar|abre me|abrime|abre la|abre el|abre la app|abre la aplicacion|abre aplicacion)\s+/i, '')
       .replace(/\b(por favor|app|aplicacion|la|el|del|de la)\b/g, ' ')
@@ -5709,7 +5944,6 @@
     const allApps = Object.values(APPS);
     const candidates = [];
 
-    // 1) Alias exactos / inclusiones
     for (const [id, aliases] of Object.entries(APP_VOICE_ALIASES)) {
       for (const alias of aliases) {
         const a = normalizeVoiceText(alias);
@@ -5721,7 +5955,6 @@
       }
     }
 
-    // 2) Label e id normalizados
     for (const app of allApps) {
       const labelN = normalizeVoiceText(app.label);
       const idN = normalizeVoiceText(app.id);
@@ -5730,7 +5963,6 @@
       } else if (name.includes(labelN) || raw.includes(labelN)) {
         candidates.push({ app, score: 70 + Math.min(labelN.length, 20) });
       } else if (labelN && labelN.length >= 4 && name.includes(labelN.split(' ')[0])) {
-        // primera palabra del label (ej. "matriz")
         candidates.push({ app, score: 50 });
       } else if (idN && name.includes(idN)) {
         candidates.push({ app, score: 60 });
@@ -5742,10 +5974,8 @@
     return candidates[0].app;
   }
 
-  /** Evita abrir la misma URL dos veces en < 2 s (AirTouch / doble disparo) */
   const _openAppRecent = new Map();
 
-  /** Abre en UNA sola pestaña nueva. Nunca navega fuera de META. */
   function openAppUrl(url, label, { speakName = true } = {}) {
     if (!url) return;
     const now = Date.now();
@@ -5763,9 +5993,6 @@
       setTimeout(() => { try { airGestureClickLock = prevLock; } catch (e) {} }, 200);
     };
 
-    // UN solo window.open. No usar 'noopener' en el 3er argumento:
-    // en Chrome/Edge suele devolver null aunque la pestaña SÍ se abrió,
-    // y el fallback (<a>) generaba la segunda pestaña.
     let win = null;
     try {
       win = window.open(url, '_blank');
@@ -5796,10 +6023,6 @@
     }
   }
 
-
-
-
-
   function openAppByVoice(app) {
     if (!app || !app.url) return;
     let win = null;
@@ -5822,13 +6045,10 @@
     });
   }
 
-
-
   function executeCommand(cmd) {
     const act = normalizeVoiceText(cmd);
     console.log('⚡ Comando:', act);
 
-    // menú / menu / secciones / módulos
     if (/(abre|abrir|muestra|mostrar|pon|sacar)\s+(el\s+)?(menu|secciones|modulos|anillo)/.test(act) ||
         /^(menu|secciones|modulos)$/.test(act) ||
         /\b(abre|abrir)\s+menu\b/.test(act)) {
@@ -5982,8 +6202,8 @@
     hudRight.innerHTML = '';
     MODULES_LEFT.forEach(id => createModule(id, hudLeft));
     MODULES_RIGHT.forEach(id => createModule(id, hudRight));
-    infoModules.textContent = Object.keys(SECTIONS).length;
-    infoApps.textContent = Object.keys(APPS).length;
+    if (infoModules) infoModules.textContent = Object.keys(SECTIONS).length;
+    if (infoApps) infoApps.textContent = Object.keys(APPS).length;
   }
 
   function createModule(sectionId, container) {
@@ -6192,16 +6412,12 @@
   let previewModule = null;
 
   function handleSegmentInteraction(sectionId, fromVoice) {
-    // Solo interactuar con apartados cuando el menú está visible
-    // (excepto comandos de voz, que pueden abrir el menú antes)
     if (!menuVisible && !fromVoice) return;
 
     if (isMobileView() && !fromVoice) {
-      // First tap: highlight + show name only (no voice)
-      // Second tap on same segment: open apps panel + speak name
       if (previewModule === sectionId && activeModule !== sectionId) {
         previewModule = null;
-        toggleModule(sectionId, false); // speaks inside toggleModule
+        toggleModule(sectionId, false);
       } else if (activeModule === sectionId) {
         toggleModule(sectionId, false);
         previewModule = null;
@@ -6216,7 +6432,6 @@
           g.classList.remove('active');
         });
         previewModule = sectionId;
-        // Show label via CSS .preview — do NOT speak on first tap
       }
       return;
     }
@@ -6255,7 +6470,6 @@
       list.appendChild(item);
     });
 
-
     const idx = RING_ORDER.indexOf(sectionId);
     const sweep = 360 / RING_ORDER.length;
     const angleOffset = -sweep;
@@ -6265,7 +6479,6 @@
     panel.classList.remove('side-left', 'side-right', 'mobile-top', 'mobile-bottom');
 
     if (isMobileView()) {
-      // Centered overlay on mobile (CSS handles position); keep class for compatibility
       panel.classList.add('mobile-top');
       orbContainer?.classList.add('mobile-apps-open');
       document.getElementById('ringMenu')?.classList.add('mobile-apps-open');
@@ -6370,7 +6583,6 @@
   function closeMobileAppsSheet() { closeSideAppsPanel(); }
 
   function toggleModule(sectionId, fromVoice) {
-    // Cerrar siempre está permitido; abrir apps solo si el menú de apartados está visible
     if (activeModule === sectionId) {
       if (moduleBlocks[sectionId]) moduleBlocks[sectionId].el.classList.remove('active');
       activeModule = null;
@@ -6411,7 +6623,6 @@
       card.addEventListener('click', () => openAppUrl(app.url, app.label, { speakName: false }));
       hiddenAppsGrid.appendChild(card);
     });
-
   }
 
   function showMenu() {
@@ -6511,7 +6722,6 @@
     }
   }
 
-  /* Visualizador del orbe estilo Anti-Mosquito: halo + onda irregular + anillo de guiones */
   const orbViz = document.getElementById('orbViz');
   const orbVizCtx = orbViz ? orbViz.getContext('2d') : null;
   let orbVizSmooth = 0.35;
@@ -6544,7 +6754,6 @@
 
     orbVizCtx.clearRect(0, 0, w, h);
 
-    // Halo
     const pulse = 1 + Math.sin(t * 2) * 0.015 + s * 0.08;
     const glowR = R * 0.62 * pulse;
     const grad = orbVizCtx.createRadialGradient(cx, cy, R * 0.12, cx, cy, glowR);
@@ -6555,7 +6764,6 @@
     orbVizCtx.arc(cx, cy, glowR, 0, Math.PI * 2);
     orbVizCtx.fill();
 
-    // Onda circular deformada
     const baseR = R * 0.52;
     const amp = R * 0.01 + s * R * 0.06;
     const N = 180;
@@ -6578,7 +6786,6 @@
     orbVizCtx.lineWidth = 2 * (window.devicePixelRatio || 1);
     orbVizCtx.stroke();
 
-    // Anillo de guiones giratorio
     orbVizCtx.save();
     orbVizCtx.translate(cx, cy);
     orbVizCtx.rotate(t * 0.35);
@@ -6649,6 +6856,7 @@
     }
     settingsPanel.classList.add('visible');
     settingsButton.classList.add('open');
+    renderWordColorPickerUI();
     populateVoiceSelect();
     updateInfoPanel();
     renderRestPhrases();
@@ -6681,7 +6889,6 @@
   });
 
   document.addEventListener('click', (e) => {
-    // Clic por gesto de mano: no cerrar el panel de apps
     if (typeof airGestureClickLock !== 'undefined' && airGestureClickLock) return;
     const panel = document.getElementById('sideAppsPanel');
     if (!panel || !panel.classList.contains('visible')) return;
@@ -6767,19 +6974,37 @@
     speechSynthesis.speak(u);
   });
 
-  document.querySelectorAll('.color-swatch').forEach(s => {
-    s.addEventListener('click', () => {
-      const theme = s.dataset.theme;
-      document.body.classList.remove('theme-blue','theme-pink','theme-green','theme-purple','theme-red','theme-gold','theme-teal','theme-silver','theme-steel','theme-crimson','theme-orange','theme-forest','theme-violet','theme-graphite','theme-slate','theme-champagne','theme-ivory','theme-navy','theme-corpblue','theme-sage','theme-deeptl','theme-bronze','theme-terra','theme-burgundy');
-      document.body.classList.add(theme);
-      document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
-      s.classList.add('active');
-      settings.THEME = theme;
-      saveSettings();
-      createParticles();
-      updateInfoPanel();
-      if (menuVisible) setTimeout(drawConnectors, 150);
-    });
+  // Eventos del selector de color personalizado estilo Word
+  const customOrbColorInput = document.getElementById('customOrbColorInput');
+  const customOrbHexInput = document.getElementById('customOrbHexInput');
+  const applyCustomOrbColorBtn = document.getElementById('applyCustomOrbColorBtn');
+
+  customOrbColorInput?.addEventListener('input', (e) => {
+    const val = normalizeHexColor(e.target.value, settings.CUSTOM_ORB_COLOR || '#C6A85B');
+    if (customOrbHexInput) customOrbHexInput.value = val;
+    applyOrbColorTheme(val, { recordRecent: false, sync: false, refreshVisuals: true });
+  });
+  customOrbColorInput?.addEventListener('change', (e) => {
+    const val = normalizeHexColor(e.target.value, settings.CUSTOM_ORB_COLOR || '#C6A85B');
+    applyOrbColorTheme(val, { recordRecent: true, sync: true, refreshVisuals: true });
+  });
+  customOrbHexInput?.addEventListener('input', (e) => {
+    const raw = (e.target.value || '').trim();
+    const candidate = raw.startsWith('#') ? raw : '#' + raw;
+    if (/^#[0-9a-fA-F]{6}$/.test(candidate)) {
+      applyOrbColorTheme(candidate.toUpperCase(), { recordRecent: false, sync: false, refreshVisuals: true });
+    }
+  });
+  customOrbHexInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCustomOrbColorBtn?.click();
+    }
+  });
+  applyCustomOrbColorBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const val = normalizeHexColor(customOrbHexInput?.value || customOrbColorInput?.value, settings.CUSTOM_ORB_COLOR || '#C6A85B');
+    applyOrbColorTheme(val, { recordRecent: true, sync: true, refreshVisuals: true });
   });
 
   toggleParticles.addEventListener('change', (e) => {
@@ -6892,7 +7117,6 @@
       renderSettingsReminders();
     }
   });
-  // Abrir calendario / selector nativo al hacer clic o enfocar fecha y hora
   ['remDateInput', 'remTimeInput'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -6908,13 +7132,11 @@
     e.stopPropagation();
     snoozeReminderAlert();
   });
-  // No cerrar al tocar el fondo: exige confirmar o posponer
   document.getElementById('reminderAlert')?.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'reminderAlert') {
       e.stopPropagation();
     }
   });
-
 
   document.getElementById('restPhraseAddBtn')?.addEventListener('click', () => {
     const input = document.getElementById('restPhraseInput');
@@ -6939,7 +7161,6 @@
     const iVal = document.getElementById('restImageIntervalValue');
     const u = document.getElementById('restImageIntervalUnit')?.value === 's' ? 's' : 'min';
     settings.REST_IMAGE_INTERVAL_UNIT = u;
-    // El número visible se interpreta con la nueva unidad (5 + "segundos" = 5 s)
     if (iVal) {
       settings.REST_IMAGE_INTERVAL_MS = unitValueToMs(iVal.value, u);
       iVal.value = String(msToUnitValue(settings.REST_IMAGE_INTERVAL_MS, u));
@@ -6984,22 +7205,22 @@
 
   function updateInfoPanel() {
     if (infoTheme) {
-      const t = {'theme-blue':'Azul','theme-pink':'Rosa','theme-green':'Verde','theme-purple':'Morado','theme-red':'Rojo','theme-gold':'Dorado','theme-teal':'Teal','theme-silver':'Plata','theme-steel':'Acero','theme-crimson':'Carmesí','theme-orange':'Naranja','theme-forest':'Bosque','theme-violet':'Violeta','theme-graphite':'Grafito','theme-slate':'Pizarra','theme-champagne':'Champán','theme-ivory':'Marfil','theme-navy':'Navy','theme-corpblue':'Azul corp.','theme-sage':'Salvia','theme-deeptl':'Teal prof.','theme-bronze':'Bronce','theme-terra':'Terracota','theme-burgundy':'Borgoña'};
-      infoTheme.textContent = t[settings.THEME] || 'Azul';
+      const hex = normalizeHexColor(settings.CUSTOM_ORB_COLOR || '#C6A85B', '#C6A85B');
+      infoTheme.textContent = `Custom ${hex}`;
     }
+    if (infoModules) infoModules.textContent = Object.keys(SECTIONS).length;
+    if (infoApps) infoApps.textContent = Object.keys(APPS).length;
   }
 
-
   // ============================================================
-  // FACE LOCK — varios rostros (face-api.js 128-D, estilo BioSync)
-  // FACE_PROFILES: [{ id, name, descriptor[128], thumb, createdAt }]
+  // FACE LOCK — varios rostros (face-api.js 128-D)
   // ============================================================
   const FACE_API_MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
-  const FACE_MATCH_THRESHOLD = 0.52;       // un poco más tolerante (distancia/ángulo)
-  const FACE_MATCH_STREAK_NEED = 2;        // más rápido al desbloquear
+  const FACE_MATCH_THRESHOLD = 0.52;
+  const FACE_MATCH_STREAK_NEED = 2;
   const FACE_DENY_STREAK_NEED = 4;
-  const FACE_REGISTER_SAMPLES = 5;         // registro más corto
-  const FACE_DETECT_INTERVAL_MS = 90;      // bucle más ágil
+  const FACE_REGISTER_SAMPLES = 5;
+  const FACE_DETECT_INTERVAL_MS = 90;
 
   let faceApiReady = false;
   let faceApiLoading = null;
@@ -7056,7 +7277,6 @@
     card.classList.remove('visible', 'ok', 'err');
   }
 
-  /** Tarjeta modal visual (sin voz) para resultado facial */
   function showFaceResultCard(kind, title, sub) {
     const card = document.getElementById('faceResultCard');
     const icon = document.getElementById('faceResultIcon');
@@ -7124,7 +7344,6 @@
     return true;
   }
 
-  /** Tras registrar un rostro: si no hay contraseña, pedirla. */
   function promptFacePasswordAfterRegister() {
     if (hasFacePassword()) return;
     const p1 = prompt('Rostro registrado. Define una contraseña alternativa (por si la cámara no funciona):');
@@ -7207,7 +7426,6 @@
     }
   }
 
-  /** Evita que un pull remoto restaure rostros recién borrados/añadidos */
   let faceLocalWriteUntil = 0;
   function markFaceLocalWrite(ms = 8000) {
     faceLocalWriteUntil = Date.now() + ms;
@@ -7223,7 +7441,7 @@
     for (const p of settings.FACE_PROFILES) {
       if (!p || !isValidFaceTemplate(p.descriptor)) continue;
       const dup = kept.find(k => faceDescriptorDistance(k.descriptor, p.descriptor) <= FACE_MATCH_THRESHOLD);
-      if (dup) continue; // mismo rostro → conservar solo el primero
+      if (dup) continue;
       kept.push({
         id: p.id || ('face-' + Math.random().toString(36).slice(2, 9)),
         name: (p.name || 'Usuario').toString().slice(0, 40),
@@ -7250,7 +7468,6 @@
     syncLegacyFaceFields();
     saveSettings();
     updateFaceRegUI();
-    // Push inmediato y esperar: la lista local es la verdad
     (async () => {
       try {
         const ok = await pushCloudState();
@@ -7286,10 +7503,8 @@
     })();
   }
 
-  /** @returns {{ ok: true, profile } | { ok: false, reason, existingName? }} */
   function addFaceProfile(name, descriptor, thumb) {
     if (!isValidFaceTemplate(descriptor)) return { ok: false, reason: 'invalid' };
-    // ¿Este rostro ya está registrado?
     const existing = findBestFaceMatch(descriptor);
     if (existing && existing.matched) {
       return {
@@ -7368,7 +7583,6 @@
     }
   }
 
-
   function estimateYawRatio(landmarks) {
     if (!landmarks || !landmarks.positions || landmarks.positions.length < 17) return 0.5;
     const pts = landmarks.positions;
@@ -7391,18 +7605,6 @@
       .withFaceDescriptor();
     if (!det || !det.descriptor) return null;
     return { descriptor: Array.from(det.descriptor), yawRatio: estimateYawRatio(det.landmarks) };
-  }
-
-  async function detectFaceDescriptor(video) {
-    if (!video || video.readyState < 2) return null;
-    // inputSize mayor + umbral bajo → detecta a más distancia y con menos acercamiento
-    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.28 });
-    const det = await faceapi
-      .detectSingleFace(video, options)
-      .withFaceLandmarks()
-      .withFaceDescriptor();
-    if (!det || !det.descriptor) return null;
-    return Array.from(det.descriptor);
   }
 
   function stopFaceScanStream() {
@@ -7442,7 +7644,6 @@
     faceFailStreak = 0;
     faceLastDist = null;
     faceLastMatchName = null;
-    // Si hubo acceso OK, el contador ya se reinició al reconocer; si no, no arrancar descanso
     if (result && result.ok && result.mode === 'unlock') {
       try { lastActivityAt = Date.now(); } catch (e) {}
     }
@@ -7532,7 +7733,6 @@
         ? `Capturando: ${regName}. Buena luz; no hace falta acercarte tanto.`
         : 'Gira levemente la cabeza a perfil izquierdo y derecho frente a la cámara.';
       if (status) status.textContent = 'Cargando modelo de reconocimiento…';
-      // Contraseña alternativa solo en desbloqueo
       if (mode === 'unlock' && hasFacePassword()) {
         const pwdBtn = document.getElementById('faceScanUsePassword');
         if (pwdBtn) pwdBtn.style.display = '';
@@ -7581,7 +7781,7 @@
           if (registerFinished || unlockFinished) return;
           faceRaf = requestAnimationFrame(() => { loop(); });
           const now = performance.now();
-          if (now - lastDetectAt < (typeof FACE_DETECT_INTERVAL_MS === 'number' ? FACE_DETECT_INTERVAL_MS : 90)) return;
+          if (now - lastDetectAt < FACE_DETECT_INTERVAL_MS) return;
           lastDetectAt = now;
 
           try {
@@ -7691,8 +7891,6 @@
               pendingProfile = result.profile;
               faceFailStreak = 0;
 
-              const prevLeft = seenLeftProfile;
-              const prevRight = seenRightProfile;
               if (yawRatio <= YAW_LEFT_THRESHOLD) seenLeftProfile = true;
               if (yawRatio >= YAW_RIGHT_THRESHOLD) seenRightProfile = true;
 
@@ -7702,14 +7900,6 @@
               if (seenLeftProfile && seenRightProfile) {
                 firstProfileAt = 0;
               }
-
-              console.log('Face yaw check:', {
-                name: result.profile.name,
-                dist: Number(result.dist.toFixed(3)),
-                yawRatio: Number(yawRatio.toFixed(3)),
-                seenLeftProfile,
-                seenRightProfile
-              });
 
               if (!seenLeftProfile || !seenRightProfile) {
                 faceMatchStreak = 0;
@@ -7812,37 +8002,8 @@
     return !!(res && res.ok);
   }
 
-  async function guardedShowMenu() {
-    if (requireFaceAuth()) {
-      const ok = await requestFaceUnlock('menu');
-      if (!ok) return;
-    }
-    showMenu();
-  }
-
-  async function guardedOpenSettings() {
-    if (requireFaceAuth()) {
-      const ok = await requestFaceUnlock('settings');
-      if (!ok) return;
-    }
-    const o = settingsPanel.classList.toggle('visible');
-    settingsButton.classList.toggle('open', o);
-    if (o) {
-      populateVoiceSelect();
-      updateInfoPanel();
-      renderRestPhrases();
-      if (typeof renderRestImageThumbs === 'function') renderRestImageThumbs();
-      if (typeof updateRestImageTimingInputs === 'function') updateRestImageTimingInputs();
-      if (typeof updateHandGestureUI === 'function') updateHandGestureUI();
-      updateFaceRegUI();
-    }
-  }
-
-
   // ============================================================
-  // AIR GESTURE — yemas pulgar/índice · clic por movimiento del pulgar
-  // Zoom: 2 manos · separar = zoom+ · juntar = zoom−
-  // Cámara oculta; no rompe voz/menú/táctil
+  // AIR GESTURE
   // ============================================================
   const AIR_MP_VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
   const AIR_MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm';
@@ -7859,10 +8020,7 @@
   let airLastClickAt = 0;
   let airThumbHist = [];
   let airIndexAnchor = null;
-  /** Evita que clics sintéticos de gestos cierren el panel de apps */
   let airGestureClickLock = false;
-
-
 
   const airVideo = document.getElementById('airVideo');
   const airCanvas = document.getElementById('airCanvas');
@@ -7871,11 +8029,8 @@
   const airCrosshair = document.getElementById('airCrosshair');
   const airPointerOrb = document.getElementById('airPointerOrb');
 
-
-
   function airResizeCanvas() {
     if (!airCanvas) return;
-    // visualViewport evita desfase de mira/orbe en móviles (barra de URL, zoom)
     const vv = window.visualViewport;
     const w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
     const h = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
@@ -7883,7 +8038,6 @@
     if (airCanvas.height !== h) airCanvas.height = h;
   }
 
-  /** ¿Modo móvil / táctil? En estos dispositivos 1 índice basta para el dwell */
   function airIsMobileLike() {
     try {
       return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -7891,7 +8045,6 @@
       return window.innerWidth <= 900;
     }
   }
-
 
   function airSetStatus(text, highlight) {
     if (!airHudStatus) return;
@@ -7929,7 +8082,6 @@
       hint.textContent = 'La cámara está desactivada. Actívala para usar gestos sin contacto.';
     }
   }
-
 
   async function setHandGestureEnabled(enabled) {
     settings.HAND_GESTURE_ENABLED = !!enabled;
@@ -7977,8 +8129,6 @@
       airDwellFired = false;
       airSetStatus('Índice apunta · 2 manos = clic en 3 s', false);
       airLoop();
-
-
     } catch (e) {
       console.warn('Air gesture start failed:', e);
       settings.HAND_GESTURE_ENABLED = false;
@@ -8008,10 +8158,6 @@
     airSetStatus('', false);
   }
 
-
-
-
-
   function airSmoothHands(rawHands) {
     airSmoothedHands = rawHands.map((hand, i) => {
       const prev = airSmoothedHands[i];
@@ -8028,11 +8174,6 @@
     return airSmoothedHands;
   }
 
-  /**
-   * Orbe solo del índice.
-   * mode: 'pointer' (dorado tema) | 'charging' (rojo + progreso) | 'activator' (índice izq. sutil)
-   * progress: 0..1 cuando charging
-   */
   function airDrawIndexOrb(ctx, x, y, mode, progress) {
     const theme = getComputedStyle(document.body).getPropertyValue('--orb-glow').trim() || '198, 168, 91';
     const red = '255, 70, 70';
@@ -8041,7 +8182,6 @@
     const alphaCore = mode === 'activator' ? 0.18 : (mode === 'charging' ? 0.45 : 0.28);
     ctx.save();
 
-    // Halo difuminado
     const g = ctx.createRadialGradient(x, y, radius * 0.15, x, y, radius * 2.2);
     g.addColorStop(0, `rgba(${color}, ${alphaCore + 0.12})`);
     g.addColorStop(0.45, `rgba(${color}, ${alphaCore * 0.5})`);
@@ -8051,7 +8191,6 @@
     ctx.arc(x, y, radius * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Núcleo semitransparente
     const core = ctx.createRadialGradient(x - radius * 0.2, y - radius * 0.2, 1, x, y, radius);
     core.addColorStop(0, `rgba(255,255,255,${mode === 'charging' ? 0.4 : 0.25})`);
     core.addColorStop(0.5, `rgba(${color}, ${alphaCore})`);
@@ -8061,14 +8200,12 @@
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Anillo suave
     ctx.strokeStyle = `rgba(${color}, ${mode === 'charging' ? 0.85 : 0.45})`;
     ctx.lineWidth = mode === 'charging' ? 2 : 1.2;
     ctx.beginPath();
     ctx.arc(x, y, radius + 1, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Progreso de clic (anillo animado 0→360°)
     if (mode === 'charging' && progress > 0) {
       const p = Math.max(0, Math.min(1, progress));
       const pulse = 0.7 + 0.3 * Math.sin(airFingerprintPhase * 2.5);
@@ -8078,7 +8215,6 @@
       ctx.beginPath();
       ctx.arc(x, y, radius + 7, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
       ctx.stroke();
-      // segundo anillo exterior parpadeante
       ctx.strokeStyle = `rgba(255, 120, 80, ${0.25 * pulse})`;
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -8089,7 +8225,6 @@
   }
 
   function airUpdateCrosshair(screenX, screenY, visible, charging) {
-    // Mira + orbe DOM (z-index máximo): se ven encima del modal de recordatorios
     if (airCrosshair) {
       if (!visible) {
         airCrosshair.classList.remove('visible', 'ready');
@@ -8112,7 +8247,6 @@
     }
   }
 
-
   function airDrawHands(hands, handednessList, dwellProgress, hasLeft, hasRight) {
     if (!airCtx || !airCanvas) return;
     const W = airCanvas.width, H = airCanvas.height;
@@ -8123,25 +8257,15 @@
       const label = (handednessList[i] || '').toLowerCase();
       const isRight = label.includes('right');
       const isLeft = label.includes('left');
-      // Solo índice (landmark 8)
       if (isRight || (!isLeft && !hasRight && i === 0)) {
-        // Índice derecho (o único sin etiqueta) = apuntador / clic
         const mode = (hasLeft && hasRight) ? 'charging' : 'pointer';
         airDrawIndexOrb(airCtx, x, y, mode, dwellProgress);
       } else if (isLeft) {
-        // Índice izquierdo solo como activador sutil
         airDrawIndexOrb(airCtx, x, y, 'activator', 0);
       }
     });
   }
 
-
-
-  /**
-   * Canvas (buffer) → coordenadas de pantalla (clientX/Y).
-   * Tiene en cuenta getBoundingClientRect + scaleX(-1) del CSS
-   * para que la mira coincida con el orbe en PC y móvil.
-   */
   function airCanvasToScreen(cx, cy) {
     if (!airCanvas) return { x: cx, y: cy };
     const rect = airCanvas.getBoundingClientRect();
@@ -8149,30 +8273,13 @@
     const bh = airCanvas.height || 1;
     const scaleX = rect.width / bw;
     const scaleY = rect.height / bh;
-    // CSS transform scaleX(-1) refleja alrededor del centro del elemento
     return {
       x: rect.left + rect.width - cx * scaleX,
       y: rect.top + cy * scaleY
     };
   }
 
-  /** Pantalla → canvas (por si hace falta el inverso) */
-  function airScreenToCanvas(sx, sy) {
-    if (!airCanvas) return { x: sx, y: sy };
-    const rect = airCanvas.getBoundingClientRect();
-    const bw = airCanvas.width || 1;
-    const bh = airCanvas.height || 1;
-    const scaleX = rect.width / bw;
-    const scaleY = rect.height / bh;
-    return {
-      x: (rect.left + rect.width - sx) / scaleX,
-      y: (sy - rect.top) / scaleY
-    };
-  }
-
-
   function airFlashClick(sx, sy) {
-
     if (!airCtx || !airCanvas) return;
     const cx = airCanvas.width - sx, cy = sy;
     const glow = getComputedStyle(document.body).getPropertyValue('--orb-glow').trim() || '198, 168, 91';
@@ -8192,7 +8299,6 @@
     requestAnimationFrame(draw);
   }
 
-  /** closest compatible con SVG (path → g.ring-seg-group) */
   function airClosest(el, selector) {
     if (!el) return null;
     try {
@@ -8218,8 +8324,6 @@
     return null;
   }
 
-
-  /** Busca elemento bajo el punto (radio amplio para anillo y apps) */
   function airElementAt(screenX, screenY) {
     if (airCanvas) airCanvas.style.pointerEvents = 'none';
     if (airCrosshair) airCrosshair.style.pointerEvents = 'none';
@@ -8255,14 +8359,13 @@
       airClosest(el, '.orb-container') ||
       airClosest(el, 'button') ||
       airClosest(el, 'a') ||
-      airClosest(el, '.color-swatch') ||
+      airClosest(el, '.word-chip') ||
       airClosest(el, '.toggle-switch') ||
       airClosest(el, '.marquee-bar') ||
       airClosest(el, '.settings-tab') ||
       airClosest(el, '.settings-button') ||
       airClosest(el, '.fullscreen-button') ||
       airClosest(el, '.hidden-app-card');
-
 
     let found = null;
     let preferred = null;
@@ -8285,7 +8388,6 @@
     return !!(alert && alert.classList.contains('visible'));
   }
 
-  /** Hit-test recordatorio: rect ampliado + botón más cercano (tolerante cámara/móvil) */
   function airHitReminderButton(screenX, screenY) {
     if (!airIsReminderAlertOpen()) return null;
     const ack = document.getElementById('reminderAlertClose');
@@ -8321,14 +8423,11 @@
     return null;
   }
 
-
   function airDispatchClick(screenX, screenY) {
     const now = performance.now();
-    // Cooldown más corto en móvil para menú → app seguidos
     const minGap = (typeof airIsMobileLike === 'function' && airIsMobileLike()) ? 400 : 550;
     if (now - airLastClickAt < minGap) return;
     airLastClickAt = now;
-
 
     registerActivity();
     airFlashClick(screenX, screenY);
@@ -8336,7 +8435,6 @@
     airGestureClickLock = true;
     const unlock = () => { setTimeout(() => { airGestureClickLock = false; }, 250); };
 
-    // --- Recordatorios PRIMERO: hit por coordenadas del botón ---
     const remHit = airHitReminderButton(screenX, screenY);
     if (remHit) {
       if (remHit.action === 'reminder-ack') {
@@ -8360,7 +8458,6 @@
       return;
     }
 
-    // Fallback por elementFromPoint / data-air-action
     const remActionEl =
       airClosest(el, '[data-air-action]') ||
       airClosest(el, '.reminder-alert-close') ||
@@ -8387,10 +8484,7 @@
       }
     }
 
-
-    // --- Apps (panel lateral, HUD, ocultas) ---
     const appEl = airClosest(el, '[data-air-url]');
-
     if (appEl && appEl.dataset && appEl.dataset.airUrl) {
       airSetStatus(`Abriendo ${appEl.dataset.airLabel || 'app'}…`, false);
       openAppUrl(appEl.dataset.airUrl, appEl.dataset.airLabel || '', { speakName: true });
@@ -8398,7 +8492,6 @@
       return;
     }
 
-    // --- Segmentos del anillo (apartados) ---
     let seg = airClosest(el, '.ring-seg-group');
     if (!seg && (el.classList?.contains('ring-segment') || el.getAttribute?.('class')?.includes('ring-segment'))) {
       seg = el.parentElement || el.parentNode;
@@ -8412,7 +8505,6 @@
       return;
     }
 
-    // --- Cabecera de módulo HUD ---
     const modHeader = airClosest(el, '.module-header');
     if (modHeader) {
       const block = airClosest(modHeader, '.module-block');
@@ -8425,7 +8517,6 @@
       }
     }
 
-    // --- Orbe central ---
     if (airClosest(el, '.orb-container') || airClosest(el, '#orbContainer')) {
       if (!attentionActive) wakeUp();
       if (menuVisible) {
@@ -8446,9 +8537,8 @@
       return;
     }
 
-    // --- Resto ---
     const target =
-      airClosest(el, 'button, a, .settings-tab, .color-swatch, .toggle-switch, .marquee-bar, .side-apps-close, .settings-button, .fullscreen-button, .hidden-app-card, .module-app, .side-app-item') ||
+      airClosest(el, 'button, a, .settings-tab, .word-chip, .toggle-switch, .marquee-bar, .side-apps-close, .settings-button, .fullscreen-button, .hidden-app-card, .module-app, .side-app-item') ||
       el;
 
     const opts = {
@@ -8466,30 +8556,6 @@
     unlock();
   }
 
-
-
-
-  function airTipDist(hand, a, b, W, H) {
-    if (!hand[a] || !hand[b]) return null;
-    return Math.hypot((hand[a].x - hand[b].x) * W, (hand[a].y - hand[b].y) * H);
-  }
-
-  function airHandCenter(hand, W, H) {
-    // Centro aproximado: muñeca + nudillo medio
-    if (!hand[0] || !hand[9]) return null;
-    return {
-      x: ((hand[0].x + hand[9].x) / 2) * W,
-      y: ((hand[0].y + hand[9].y) / 2) * H
-    };
-  }
-
-  /**
-   * Clic por permanencia (dwell):
-   * - Solo se dibuja el índice (orbe).
-   * - 1 mano: solo apunta (orbe dorado del tema).
-   * - 2 manos (PC): índice izquierdo activa; derecho = cursor.
-   * - Tiempos en Oculto: AIR_DWELL_SEC_PC / AIR_DWELL_SEC_MOBILE.
-   */
   const AIR_DWELL_MOVE_MAX = 42;
   let airDwellStart = 0;
   let airDwellProgress = 0;
@@ -8513,9 +8579,6 @@
     if (mob) mob.value = String(normalizeAirDwellSec(settings.AIR_DWELL_SEC_MOBILE, 2.5));
   }
 
-
-
-
   function airParseHandedness(results) {
     const list = results.handednesses || results.handedness || [];
     return list.map((h) => {
@@ -8536,14 +8599,11 @@
       if (label.includes('right') && !right) { right = hand; rightIdx = i; }
       else if (label.includes('left') && !left) { left = hand; leftIdx = i; }
     });
-    // 1 mano: siempre es el puntero (derecho lógico)
     if (usable.length === 1) {
       right = usable[0].hand; rightIdx = usable[0].i;
       left = null; leftIdx = -1;
       return { right, left, rightIdx, leftIdx };
     }
-    // 2+ manos sin etiquetas claras: por posición en imagen selfie
-    // (mano derecha del usuario → menor x en frame de cámara)
     if (usable.length >= 2 && (!right || !left)) {
       const sorted = usable.slice().sort((a, b) => a.x - b.x);
       if (!right) { right = sorted[0].hand; rightIdx = sorted[0].i; }
@@ -8552,14 +8612,12 @@
         left = other.hand; leftIdx = other.i;
       }
     }
-    // Si ambas etiquetas fallaron y solo asignamos right, y hay 2 manos: forzar left
     if (right && !left && usable.length >= 2) {
       const other = usable.find(u => u.i !== rightIdx);
       if (other) { left = other.hand; leftIdx = other.i; }
     }
     return { right, left, rightIdx, leftIdx };
   }
-
 
   function airUpdateDwellClick(hands, handednessList) {
     if (!airCanvas) {
@@ -8574,7 +8632,6 @@
     const hasLeft = !!left;
     const now = performance.now();
     const mobile = airIsMobileLike();
-    // En móvil la detección tiembla más: tolerancia de movimiento mayor
     const moveMax = mobile ? 70 : AIR_DWELL_MOVE_MAX;
 
     if (!hasRight) {
@@ -8588,7 +8645,6 @@
 
     const ix = right[8].x * W, iy = right[8].y * H;
     const screen = airCanvasToScreen(ix, iy);
-    // Suavizado más ligero en móvil (menos lag de la mira)
     const smooth = mobile ? 0.55 : 0.35;
     const follow = 1 - smooth;
     if (!airIndexAnchor) {
@@ -8600,12 +8656,9 @@
 
     const remOpen = airIsReminderAlertOpen();
     const overRemBtn = remOpen ? airHitReminderButton(airIndexAnchor.x, airIndexAnchor.y) : null;
-    // PC: 2 índices (izq. activa). Móvil / recordatorio: 1 índice basta
     const canCharge = hasLeft || remOpen || mobile;
     const configuredMs = getAirDwellMs();
-    // Recordatorios: al menos el tiempo configurado (mín. práctico 0.5 s si el usuario puso muy bajo)
     const dwellMs = remOpen ? Math.max(configuredMs, 500) : configuredMs;
-
 
     if (!canCharge) {
       airDwellStart = 0;
@@ -8616,10 +8669,8 @@
       return { dwellProgress: 0, hasLeft, hasRight };
     }
 
-    // Tras un clic: en móvil reinicio automático (clics seguidos menú → app)
     if (airDwellFired) {
       if (mobile || remOpen) {
-        // Espera breve y permite otra carga sin quitar la mano
         if (!airDwellFiredAt) airDwellFiredAt = now;
         if (now - airDwellFiredAt < 900) {
           airDwellProgress = 0;
@@ -8629,7 +8680,6 @@
         airDwellFired = false;
         airDwellFiredAt = 0;
       } else if (hasLeft) {
-        // PC: exigir quitar el índice izquierdo entre clics
         airDwellProgress = 0;
         airUpdateCrosshair(airIndexAnchor.x, airIndexAnchor.y, true, false);
         return { dwellProgress: 0, hasLeft, hasRight };
@@ -8639,7 +8689,6 @@
       }
     }
 
-    // Carga (anillo rojo)
     if (!airDwellStart || !airDwellOrigin) {
       airDwellStart = now;
       airDwellOrigin = { x: screen.x, y: screen.y };
@@ -8701,11 +8750,6 @@
     return { dwellProgress: airDwellProgress, hasLeft: canCharge, hasRight };
   }
 
-
-
-
-
-
   function airLoop() {
     if (!airRunning) return;
     airRaf = requestAnimationFrame(airLoop);
@@ -8734,7 +8778,6 @@
       return;
     }
 
-
     const handednessList = airParseHandedness(results);
     airLastHandedness = handednessList;
     const hands = airSmoothHands(raw);
@@ -8742,15 +8785,11 @@
     airDrawHands(hands, handednessList, dwellProgress, hasLeft, hasRight);
   }
 
-
-
-
   window.addEventListener('resize', () => { if (airRunning) airResizeCanvas(); });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => { if (airRunning) airResizeCanvas(); });
     window.visualViewport.addEventListener('scroll', () => { if (airRunning) airResizeCanvas(); });
   }
-
 
   document.getElementById('toggleHandGesture')?.addEventListener('change', (e) => {
     setHandGestureEnabled(e.target.checked);
@@ -8774,8 +8813,6 @@
   document.getElementById('airDwellSecPc')?.addEventListener('blur', () => commitAirDwellInput('pc'));
   document.getElementById('airDwellSecMobile')?.addEventListener('change', () => commitAirDwellInput('mobile'));
   document.getElementById('airDwellSecMobile')?.addEventListener('blur', () => commitAirDwellInput('mobile'));
-
-
 
   document.getElementById('faceScanCancel')?.addEventListener('click', () => {
     closeFaceScanOverlay({ ok: false, reason: 'cancel' });
@@ -8827,13 +8864,11 @@
     if (nameEl && !nameEl.value.trim()) {
       nameEl.value = settings.USER_NAME || '';
       nameEl.focus();
-      // permitir vacío → usa USER_NAME en el registro
     }
     const res = await openFaceScanOverlay('register');
     if (res && res.ok) {
       faceSessionAuthed = true;
       updateFaceRegUI();
-      // Tras añadir un rostro, pedir contraseña alternativa si aún no existe
       setTimeout(() => promptFacePasswordAfterRegister(), 400);
     }
   });
@@ -8842,7 +8877,7 @@
   });
 
   // ============================================================
-  // INTRO CONFIGURABLE (logo giratorio + texto)
+  // INTRO CONFIGURABLE
   // ============================================================
   function renderIntroImageUI() {
     const preview = document.getElementById('introImagePreview');
@@ -8853,7 +8888,6 @@
     if (url) {
       preview.classList.add('has-image');
       thumb.src = url;
-      // No pisar el texto si el usuario está escribiendo una URL
       if (document.activeElement !== input) input.value = url.startsWith('data:') ? '' : url;
     } else {
       preview.classList.remove('has-image');
@@ -8862,7 +8896,6 @@
     }
   }
 
-  /** Redimensiona la imagen del intro a un tamaño manejable (lado largo ~512px) */
   function resizeIntroImage(file, maxSide = 512, maxBytes = 90000) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -8883,12 +8916,10 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
-            // Fondo transparente para PNG con transparencia
             ctx.clearRect(0, 0, w, h);
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, w, h);
-            // PNG si trae transparencia, JPEG si no
             const hasAlpha = /\.png$/i.test(file.name) || file.type === 'image/png';
             return canvas.toDataURL(hasAlpha ? 'image/png' : 'image/jpeg', quality);
           };
@@ -8914,61 +8945,6 @@
     });
   }
 
-  /**
-   * Muestra el intro si hay config. Uso SOLO manual (no llamar desde boot()
-   * ni desde applySyncedSettingsToUI para no provocar flashes).
-   * El arranque automático lo hace earlyIntroBoot() arriba.
-   */
-  function playIntroIfConfigured() {
-    const overlay = document.getElementById('introOverlay');
-    const logo = document.getElementById('introLogo');
-    const text = document.getElementById('introText');
-    if (!overlay) return;
-
-    const url = (settings.INTRO_LOGO_URL || '').trim();
-    const txt = (settings.INTRO_TEXT || '').trim();
-
-    if (!url && !txt) {
-      overlay.classList.add('off', 'pre-hidden');
-      return;
-    }
-
-    overlay.classList.remove('off', 'pre-hidden');
-
-    if (url) {
-      logo.style.display = '';
-      logo.src = url;
-    } else {
-      logo.style.display = 'none';
-      logo.removeAttribute('src');
-    }
-
-    if (txt) {
-      text.style.display = '';
-      text.textContent = txt;
-    } else {
-      text.style.display = 'none';
-      text.textContent = '';
-    }
-
-    logo.style.animation = 'none';
-    text.style.animation = 'none';
-    void logo.offsetWidth;
-    logo.style.animation = '';
-    text.style.animation = '';
-
-    overlay.classList.remove('hidden');
-    setTimeout(() => {
-      overlay.classList.add('hidden');
-      setTimeout(() => overlay.classList.add('off'), 900);
-    }, 4200);
-  }
-
-  // ============================================================
-  // Arranque TEMPRANO del intro — evita el flash de la app
-  // Se ejecuta al cargar el script, usando SOLO la config local.
-  // Si después Supabase trae otra config, NO se vuelve a lanzar el intro.
-  // ============================================================
   (function earlyIntroBoot() {
     const overlay = document.getElementById('introOverlay');
     if (!overlay) return;
@@ -8976,13 +8952,11 @@
     const url = (settings.INTRO_LOGO_URL || '').trim();
     const txt = (settings.INTRO_TEXT || '').trim();
 
-    // Sin imagen ni texto → app directa, overlay fuera
     if (!url && !txt) {
       overlay.classList.add('off', 'pre-hidden');
       return;
     }
 
-    // Hay config → mostrar el intro INMEDIATAMENTE (antes de la nube)
     const logo = document.getElementById('introLogo');
     const text = document.getElementById('introText');
 
@@ -9002,7 +8976,6 @@
       text.textContent = '';
     }
 
-    // Reiniciar animaciones
     logo.style.animation = 'none';
     text.style.animation = 'none';
     void logo.offsetWidth;
@@ -9017,19 +8990,13 @@
   })();
 
   async function boot() {
-    // Sincronizar con Supabase antes de pintar la UI (fuente de verdad multi-dispositivo)
     try {
       await initCloudSync();
     } catch (e) {
       console.warn('Cloud sync init failed, using local only', e);
     }
 
-
-    document.body.classList.remove('theme-blue','theme-pink','theme-green','theme-purple','theme-red','theme-gold','theme-teal','theme-silver','theme-steel','theme-crimson','theme-orange','theme-forest','theme-violet','theme-graphite','theme-slate','theme-champagne','theme-ivory','theme-navy','theme-corpblue','theme-sage','theme-deeptl','theme-bronze','theme-terra','theme-burgundy');
-    document.body.classList.add(settings.THEME);
-    document.querySelectorAll('.color-swatch').forEach(s => {
-      s.classList.toggle('active', s.dataset.theme === settings.THEME);
-    });
+    applyOrbColorTheme(settings.CUSTOM_ORB_COLOR, { recordRecent: false, sync: false, refreshVisuals: false });
 
     rateSlider.value = voiceSettings.rate;
     pitchSlider.value = voiceSettings.pitch;
@@ -9062,7 +9029,6 @@
         setTimeout(() => { try { checkRemindersDue(); } catch (e) {} }, 300);
       }
     });
-    // Primera pasada al arrancar
     setTimeout(() => { try { checkRemindersDue(); } catch (e) {} }, 1500);
 
     setTimeout(() => fetchWeather().catch(() => {}), 2000);
@@ -9089,7 +9055,6 @@
       populateVoiceSelect();
     }, 500);
 
-    // Micrófono: solo iniciar reconocimiento si está habilitado en ajustes
     attentionActive = true;
     if (SpeechRecognition && settings.MIC_ENABLED) {
       const granted = await requestMicPermission();
@@ -9110,7 +9075,6 @@
         }, 800);
       } else {
         micPermissionGranted = false;
-        // Sin permiso de mic: la app sigue usable (menú, apps, etc.)
         lastActivityAt = Date.now();
         resetIdleTimer();
       }
@@ -9124,7 +9088,6 @@
     updateFaceRegUI();
     if (typeof updateAirDwellInputsUI === 'function') updateAirDwellInputsUI();
 
-    // Intro configurable — inputs, uploader y reproducción
     const introLogoInput = document.getElementById('introLogoInput');
     const introTextInput = document.getElementById('introTextInput');
     const introFileInput = document.getElementById('introImageFileInput');
@@ -9135,7 +9098,6 @@
         ? settings.INTRO_LOGO_URL : '';
       introLogoInput.addEventListener('change', (e) => {
         const v = e.target.value.trim();
-        // Si el usuario pega URL, reemplaza cualquier data: previo
         settings.INTRO_LOGO_URL = v;
         saveSettings();
         renderIntroImageUI();
@@ -9174,22 +9136,14 @@
     }
     renderIntroImageUI();
 
-    // Intro ya se lanzó al cargar el script (earlyIntroBoot).
-    // Aquí solo actualizamos la UI de los inputs si la nube cambió los valores.
-    renderIntroImageUI();
-
     if (settings.HAND_GESTURE_ENABLED) {
-
       setTimeout(() => { startAirGesture().then(updateHandGestureUI); }, 1200);
     }
 
     console.log('⏱️ Auto-descanso configurado:', settings.IDLE_TIMEOUT_MS, 'ms');
-    console.log('💡 Abre la consola y observa: verás "🛌 Auto-descanso tras X ms" cuando se active.');
   }
 
   boot();
-
-
 </script>
 </body>
 </html>
